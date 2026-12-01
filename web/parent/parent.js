@@ -42,8 +42,8 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.remove(), 3500);
 }
-function dialog(title, body, actions) {
-  const close = () => scrim.remove();
+function dialog(title, body, actions, onClose) {
+  const close = () => { scrim.remove(); if (onClose) onClose(); };
   const scrim = h('div', { class: 'scrim', onclick: e => { if (e.target === scrim) close(); } },
     h('div', { class: 'dialog', role: 'dialog', 'aria-label': title }, h('h2', null, title), body,
       actions ? h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:16px' }, actions(close)) : null));
@@ -75,7 +75,17 @@ function toggle(checked, onchange) {
   input.addEventListener('change', () => onchange(input.checked, input));
   return h('label', { class: 'switch' }, input, h('span'));
 }
-const thumb = v => { const i = h('img', { src: `/thumb/${v.id}`, alt: '', loading: 'lazy', class: v.short ? 'tall' : '' }); i.onerror = () => { i.style.visibility = 'hidden'; }; return i; };
+const thumb = (v, extra) => { const i = h('img', { src: `/thumb/${v.id}`, alt: '', loading: 'lazy', class: v.short ? 'tall' : '' }); i.onerror = () => { i.style.visibility = 'hidden'; };
+  return h('button', { class: 'thumbbtn', 'aria-label': 'Play: ' + v.title, onclick: () => playVideo(v, extra) }, i, h('span', { class: 'playbadge', html: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' })); };
+// Preview a video in a pop-up so you can judge it before approving. `extra(close)` may add action buttons.
+function playVideo(v, extra) {
+  const vid = h('video', { class: 'pv' + (v.short ? ' tall' : ''), controls: true, autoplay: true, playsinline: true, preload: 'metadata', poster: `/thumb/${v.id}`, src: `/media/${v.id}` });
+  vid.addEventListener('error', () => toast('This video can’t be played here'));
+  const meta = [v.channel, v.short ? 'Short' : (v.duration ? fmtDur(v.duration) : '')].filter(Boolean).join(' • ');
+  dialog(v.title, h('div', null, vid, h('div', { class: 'muted small', style: 'margin-top:8px' }, meta)),
+    close => [...(extra ? extra(close) : []), h('button', { class: 'btn', onclick: close }, 'Close')],
+    () => { vid.pause(); vid.removeAttribute('src'); vid.load(); });
+}
 const statusPill = st => ({ ok: ['Visible', 'ok'], hidden: ['Hidden', 'bad'], pending: ['Waiting for review', 'warn'], blocked: ['Blocked word', 'bad'], disabled: ['Channel hidden', 'bad'] }[st] || [st, 'info']);
 
 // ------------------------------------------------------------------- shell
@@ -190,10 +200,10 @@ async function pageActivity() {
         h('div', { class: 'row spread small' }, h('span', null, c.channel), h('span', { class: 'muted' }, fmtMin(c.seconds))),
         h('div', { class: 'bar', style: 'height:6px;margin-top:3px' }, h('i', { style: `width:${(c.seconds / maxCh) * 100}%` })))) : h('div', { class: 'empty' }, 'Nothing yet')),
       h('div', { class: 'card' }, h('h2', null, 'Most watched'), a.topVideos.length ? a.topVideos.map(v =>
-        h('div', { class: 'vrow' }, thumb(v), h('div', { class: 'info' }, h('div', { class: 't' }, v.title), h('div', { class: 'muted small' }, v.channel, ' • ', fmtMin(v.seconds))))) : h('div', { class: 'empty' }, 'Nothing yet'))),
+        h('div', { class: 'vrow' }, thumb(v), h('div', { class: 'info' }, h('div', { class: 't link', onclick: () => playVideo(v) }, v.title), h('div', { class: 'muted small' }, v.channel, ' • ', fmtMin(v.seconds))))) : h('div', { class: 'empty' }, 'Nothing yet'))),
     h('div', { style: 'height:14px' }),
     h('div', { class: 'card' }, h('h2', null, 'Recently watched'), a.recent.length ? a.recent.map(v =>
-      h('div', { class: 'vrow' }, thumb(v), h('div', { class: 'info' }, h('div', { class: 't' }, v.title),
+      h('div', { class: 'vrow' }, thumb(v), h('div', { class: 'info' }, h('div', { class: 't link', onclick: () => playVideo(v) }, v.title),
         h('div', { class: 'muted small' }, v.channel, v.short ? ' • Short' : '', ' • ', fmtAgo(v.at))))) : h('div', { class: 'empty' }, 'No history yet'))]);
 }
 
@@ -244,9 +254,10 @@ async function pageReview() {
     h('div', { class: 'muted small', style: 'margin:-6px 0 8px' }, 'New videos from channels set to “needs review” stay hidden until you approve them.'),
     r.pending.length ? Object.entries(pendingByChan).map(([chan, vs]) => h('div', { style: 'margin-bottom:12px' },
       h('div', { class: 'row spread wrap' }, h('b', null, chan), h('button', { class: 'btn sm', onclick: async () => { await run(() => api.post('/admin/api/approve-channel', { name: chan }), 'Approved all'); route(); } }, `Approve all ${vs.length}`)),
-      vs.map(v => h('div', { class: 'vrow' }, thumb(v), h('div', { class: 'info' }, h('div', { class: 't' }, v.title), h('div', { class: 'muted small' }, v.short ? 'Short' : fmtDur(v.duration), ' • added ', fmtAgo(v.added)),
+      vs.map(v => { const px = close => [h('button', { class: 'btn primary', onclick: () => { close(); act(v.id, 'approve', 'Approved'); } }, 'Approve'), h('button', { class: 'btn', onclick: () => { close(); act(v.id, 'hide', 'Hidden'); } }, 'Hide')];
+        return h('div', { class: 'vrow' }, thumb(v, px), h('div', { class: 'info' }, h('div', { class: 't link', onclick: () => playVideo(v, px) }, v.title), h('div', { class: 'muted small' }, v.short ? 'Short' : fmtDur(v.duration), ' • added ', fmtAgo(v.added)),
         v.description ? h('div', { class: 'muted small', style: 'margin-top:2px;overflow:hidden;max-height:2.8em' }, v.description) : null),
-        h('div', { class: 'acts' }, h('button', { class: 'btn sm primary', onclick: () => act(v.id, 'approve', 'Approved') }, 'Approve'), h('button', { class: 'btn sm', onclick: () => act(v.id, 'hide', 'Hidden') }, 'Hide')))))) : h('div', { class: 'empty' }, 'Nothing waiting. You can turn on review for a channel on the Channels page.'));
+        h('div', { class: 'acts' }, h('button', { class: 'btn sm primary', onclick: () => act(v.id, 'approve', 'Approved') }, 'Approve'), h('button', { class: 'btn sm', onclick: () => act(v.id, 'hide', 'Hidden') }, 'Hide'))); }))) : h('div', { class: 'empty' }, 'Nothing waiting. You can turn on review for a channel on the Channels page.'));
 
   const propCard = h('div', { class: 'card' }, h('h2', null, `Suggestions from Hermes (${r.proposals.length})`),
     h('div', { class: 'muted small', style: 'margin:-6px 0 8px' }, 'Hermes only suggests. Nothing changes until you approve it.'),
@@ -339,7 +350,9 @@ async function pageLibrary() {
     if (v.status === 'pending') acts.push(h('button', { class: 'btn sm primary', onclick: () => act(v, 'approve', 'Approved') }, 'Approve'), h('button', { class: 'btn sm', onclick: () => act(v, 'hide', 'Hidden') }, 'Hide'));
     acts.push(h('button', { class: 'btn sm', onclick: () => act(v, v.music ? 'notmusic' : 'music', v.music ? 'Not music' : 'Marked as music') }, v.music ? '♫ Music' : 'Mark music'));
     acts.push(h('button', { class: 'btn sm danger', onclick: () => confirmDialog('Delete this video?', `“${v.title}” will be permanently removed from this computer and won’t be downloaded again.`, 'Delete', () => act(v, 'delete', 'Deleted'), true) }, 'Delete'));
-    return h('div', { class: 'vrow' }, thumb(v), h('div', { class: 'info' }, h('div', { class: 't' }, v.title),
+    const pb = (label, action, primary) => close => h('button', { class: 'btn' + (primary ? ' primary' : ''), onclick: () => { close(); act(v, action, 'Done'); } }, label);
+    const px = close => (v.status === 'pending' ? [pb('Approve', 'approve', true), pb('Hide', 'hide')] : v.status === 'ok' ? [pb('Hide', 'hide')] : v.status === 'hidden' ? [pb('Unhide', 'unhide', true)] : []).map(f => f(close));
+    return h('div', { class: 'vrow' }, thumb(v, px), h('div', { class: 'info' }, h('div', { class: 't link', onclick: () => playVideo(v, px) }, v.title),
       h('div', { class: 'muted small' }, v.channel, v.short ? ' • Short' : ` • ${fmtDur(v.duration)}`, ' • added ', fmtAgo(v.added), ' ', h('span', { class: 'pill ' + tone }, label))), h('div', { class: 'acts' }, acts));
   };
   async function load(reset) {

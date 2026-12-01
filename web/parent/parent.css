@@ -111,6 +111,16 @@ button.chip { border: 0; cursor: pointer; }
 .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 8px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
 
+.thumbbtn { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; border-radius: 8px; }
+.thumbbtn .playbadge { position: absolute; inset: 0; display: grid; place-items: center; }
+.thumbbtn .playbadge svg { width: 26px; height: 26px; padding: 5px; fill: #fff; background: rgba(0,0,0,.55); border-radius: 50%; transition: transform .12s; }
+.thumbbtn:hover .playbadge svg { transform: scale(1.12); }
+.vrow .t.link { cursor: pointer; }
+.vrow .t.link:hover { text-decoration: underline; }
+video.pv { display: block; width: 100%; max-height: 68vh; background: #000; border-radius: 10px; }
+video.pv.tall { width: auto; max-width: 100%; margin: 0 auto; }
+.dialog:has(video.pv) { width: min(94vw, 760px); }
+
 /* dialogs / toast / login */
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
 .dialog { background: var(--card); border-radius: 16px; padding: 20px; width: min(94vw, 520px); max-height: 90vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
@@ -134,4 +144,8 @@ code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; b
 @media (max-width: 600px) {
   .vrow { flex-wrap: wrap; align-items: flex-start; }
   .vrow .acts { flex: 1 1 100%; justify-content: flex-start; }
+  /* Channels: the download-settings button drops under the toggles instead of squeezing the name. */
+  .crow { grid-template-columns: 44px 1fr; align-items: start; }
+  .crow > :last-child { grid-column: 1 / -1; }
+  .crow .toggles { gap: 2px 18px; }
 }

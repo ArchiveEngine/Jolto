@@ -559,6 +559,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(admin.status_cached())
             if p.startswith("/api/"):
                 return self.api_get(p, q)
+            if parent and p.startswith(("/media/", "/thumb/", "/sub/")):
+                with admin.conn() as _c:
+                    if not admin.session_ok(self, _c):
+                        return self.send_error_json(401, "login required")
             if p.startswith("/media/"):
                 v = pool.get(p[7:])
                 if v and not parent:
