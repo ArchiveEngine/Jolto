@@ -1,0 +1,170 @@
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: sans-serif; }
+#app { height: 100vh; }
+
+#setupOverlay { position: fixed; inset: 0; background: #000; color: #fff; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; z-index: 10; text-align: center; }
+#setupOverlay input { padding: 8px; width: min(320px, 80vw); }
+#setupOverlay button { padding: 8px 16px; }
+
+#emptyState { color: #fff; text-align: center; padding: 24px; }
+
+.feed { height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
+.slide { height: 100vh; scroll-snap-align: start; position: relative; display: flex; align-items: center; justify-content: center; }
+.slide video { max-height: 100%; max-width: 100%; }
+
+/* Every overlay lives inside this box instead of directly in .slide, sized
+   to the video's own aspect-ratio (set inline per slide -- see buildSlide)
+   with the exact same max-width/max-height:100% + centering the <video>
+   itself uses. The two end up occupying the identical rectangle, so a
+   percent position always lands on the actual visible video, never inside
+   the black letterbox bars a video/screen aspect-ratio mismatch leaves on
+   either axis -- no JS geometry math needed, this is live/responsive on
+   any real device purely because it's the browser's own layout, same as
+   the video's. pointer-events:none on the box itself so empty space still
+   reaches the video underneath for tap-to-pause. */
+.overlayBox { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; pointer-events: none; }
+
+/* ---- Layout: the six optional player overlays (see buildSlide in
+   app.js). Every one of them is positioned via inline left/top % (its own
+   settings.json Position field, relative to .overlayBox above rather than
+   the full screen) plus a centering transform -- the same coordinate
+   system the parent app's drag-and-drop Layout screen uses, so what's
+   arranged there is pixel-for-pixel what renders here.
+   pointer-events IS an inherited CSS property (a wrong assumption to the
+   contrary shipped here originally) -- every one of these would otherwise
+   silently inherit .overlayBox's pointer-events:none and be untappable by
+   a real touch/click despite working fine under a programmatic .click()
+   call, which is exactly what let this ship unnoticed: every automated
+   check up to this point used .click(), which bypasses hit-testing
+   entirely and can't catch a pointer-events problem. Caption is
+   deliberately left out here -- it has no tap behavior of its own, so it
+   should stay pass-through to the video underneath, same as empty space. */
+.label, .muteIcon, .favBtn, .pauseBtn, .scrubZone {
+  pointer-events: auto;
+}
+.label, .muteIcon, .favBtn, .captionEl, .pauseBtn, .scrubZone {
+  position: absolute;
+}
+/* Icons anchor from their CENTER point -- a symmetric, fixed-size circle
+   centered on the drag position is exactly what "move this icon" means. */
+.muteIcon, .favBtn, .pauseBtn, .scrubZone {
+  transform: translate(-50%, -50%);
+}
+/* Text anchors from its LEFT edge instead (only vertically centered) --
+   the position is where the text STARTS, growing rightward/wrapping
+   left-aligned, matching how a real channel name or caption is actually
+   anchored (and this label's own pre-Layout `left: 16px` CSS). A center
+   anchor was tried first and reverted: a long name/title centered on a
+   point near an edge clips symmetrically off BOTH sides of that point,
+   worse and less predictable than just running off the far edge the way
+   left-anchored text normally does. */
+.label, .captionEl {
+  transform: translateY(-50%);
+}
+
+/* "Only when paused" (see applyOverlayVisibility) -- visibility rather
+   than display so it doesn't need to know each element's own display
+   value to restore it. */
+.pauseOnly { visibility: hidden; }
+.slide.paused .pauseOnly { visibility: visible; }
+
+.label { display: flex; align-items: center; gap: 6px; color: #fff; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.labelIcon { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex: none; }
+/* padding + an equal-and-opposite negative margin grows the actual
+   clickable box well past the tight text/icon bounds without moving where
+   they visually sit (the box shifts left/up by the margin, content shifts
+   back right/down by the same padding, net zero visual change) -- a plain
+   single line of text was a much smaller tap target than it looked like,
+   so taps were landing on the video underneath instead of the label. */
+.labelTappable { cursor: pointer; -webkit-tap-highlight-color: transparent; padding: 14px 16px; margin: -14px -16px; }
+
+.muteIcon { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); border: none; border-radius: 50%; padding: 0; -webkit-tap-highlight-color: transparent; }
+.muteIcon svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.8; }
+
+/* Icon-only -- same circular-button language as .muteIcon/.pauseBtn, not
+   the old text pill (which clipped off-screen near an edge; see
+   player/app.js's setFavBtnState comment). */
+.favBtn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; padding: 0; -webkit-tap-highlight-color: transparent; }
+.favBtn svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 1.6; }
+.favBtn.favorited { background: rgba(230, 180, 20, 0.55); border-color: rgba(255, 215, 100, 0.6); color: #ffd54f; }
+.favBtn.confirming { background: rgba(230, 120, 20, 0.6); border-color: rgba(255, 180, 100, 0.7); color: #ffd7a8; animation: favPulse 0.8s ease-in-out infinite alternate; }
+@keyframes favPulse { from { opacity: 1; } to { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .favBtn.confirming { animation: none; } }
+
+/* An explicit width (not max-width) -- .captionEl is itself the
+   absolutely-positioned element (unlike the parent editor's nested
+   version), so an auto width here shrink-wraps to content and never
+   actually reaches a max-width cap, no matter how generous. width:90% is
+   a percent of .overlayBox (its own containing block -- not vw/the full
+   screen), so a long title gets to use the actual available video width
+   on any device/aspect-ratio, wrapping into fewer/wider lines instead of
+   a narrow column; text-align:center still centers a short title exactly
+   as before since there's no visible box behind the text either way. */
+.captionEl { color: #fff; text-shadow: 0 1px 3px #000; text-align: left; width: 90%; }
+.captionEl.size-small { font-size: 12px; }
+.captionEl.size-medium { font-size: 15px; }
+.captionEl.size-large { font-size: 19px; }
+
+.pauseBtn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); border: none; border-radius: 50%; padding: 0; -webkit-tap-highlight-color: transparent; }
+.pauseBtn svg { width: 20px; height: 20px; fill: #fff; stroke: none; }
+
+.scrubZone { width: 90%; height: 24px; display: flex; align-items: center; touch-action: none; }
+.scrubTrack { position: relative; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }
+.scrubFill { position: absolute; top: 0; left: 0; height: 100%; width: 0%; border-radius: 2px; background: #fff; }
+
+/* Only shown while a video's own `waiting`/`playing` events say it's
+   actually stalled (see buildSlide) -- not on every slide transition, so
+   a slide that starts smoothly (the common case once warmupPreload's
+   video is reused) never shows this at all. */
+.bufferSpinner { display: none; }
+.slide.buffering .bufferSpinner { display: block; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 3px solid rgba(255, 255, 255, 0.25); border-top-color: #fff; border-radius: 50%; animation: bufferSpin 0.8s linear infinite; pointer-events: none; }
+@keyframes bufferSpin { to { transform: rotate(360deg); } }
+
+#homeScreen { position: relative; height: 100vh; display: flex; flex-direction: column; }
+.homeHalf { flex: 1; display: flex; align-items: center; justify-content: center; }
+.homeHalf:first-child { border-bottom: 0.5px solid rgba(255, 255, 255, 0.15); }
+.homeFull { flex: 1; display: flex; align-items: center; justify-content: center; }
+.tapZone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 28px; border-radius: 16px; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.tapZone:active { background: rgba(255, 255, 255, 0.08); }
+.tapZone svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 1.6; }
+.tapZone span { font-size: 18px; font-weight: 500; }
+
+.compass { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 150px; height: 150px; pointer-events: none; }
+.compassItem { display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.5); }
+.compassItem .arrow { font-size: 15px; line-height: 1; }
+.compassItem small { font-size: 11px; }
+.compass-up { grid-row: 1; grid-column: 2; }
+.compass-down { grid-row: 3; grid-column: 2; }
+.compass-left { grid-row: 2; grid-column: 1; }
+.compass-right { grid-row: 2; grid-column: 3; }
+
+#channelPicker { height: 100vh; overflow-y: auto; box-sizing: border-box; padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
+.pickerList { display: flex; flex-direction: column; }
+.channelRow { display: flex; align-items: center; gap: 14px; padding: 16px 20px; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; border-bottom: 0.5px solid rgba(255, 255, 255, 0.1); }
+.channelRow:active { background: rgba(255, 255, 255, 0.08); }
+.channelIcon { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.08); }
+.channelIcon img { width: 100%; height: 100%; object-fit: cover; }
+.channelIcon svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 1.6; }
+.channelName { flex: 1; font-size: 17px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channelCount { color: rgba(255, 255, 255, 0.45); font-size: 14px; }
+
+/* ---- Channel video list -- reached by tapping the channel label
+   mid-playback (see openChannelVideoList/renderChannelVideoList in
+   app.js): a grid for Shorts (mirrors Instagram's own profile grid --
+   thumbnail only, no title per tile) or a list for Videos (mirrors a
+   YouTube channel page -- thumbnail + title per row). Reuses
+   .channelIcon/.channelName/.channelCount from the picker above for the
+   header row. */
+.channelGrid, .channelListScreen { height: 100vh; overflow-y: auto; box-sizing: border-box; padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
+.channelListHeader { display: flex; align-items: center; gap: 14px; padding: 16px 20px; color: #fff; border-bottom: 0.5px solid rgba(255, 255, 255, 0.1); }
+
+.channelGridBody { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.gridTile { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: rgba(255, 255, 255, 0.08); display: block; -webkit-tap-highlight-color: transparent; }
+.gridTile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumbDuration { position: absolute; right: 4px; bottom: 4px; background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 11px; padding: 1px 5px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+
+.channelListBody { display: flex; flex-direction: column; }
+.channelListRow { display: flex; align-items: center; gap: 12px; padding: 10px 20px; color: #fff; text-decoration: none; border-bottom: 0.5px solid rgba(255, 255, 255, 0.1); -webkit-tap-highlight-color: transparent; }
+.channelListRow:active { background: rgba(255, 255, 255, 0.08); }
+.listThumb { position: relative; width: 120px; aspect-ratio: 16 / 9; flex: none; overflow: hidden; border-radius: 6px; background: rgba(255, 255, 255, 0.08); }
+.listThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.listTitle { font-size: 14px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

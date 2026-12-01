@@ -1,0 +1,228 @@
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: sans-serif; }
+#app { height: 100vh; overflow-y: auto; }
+
+#setupOverlay { position: fixed; inset: 0; background: #000; color: #fff; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; z-index: 10; text-align: center; }
+#setupOverlay label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: rgba(255, 255, 255, 0.7); }
+#setupOverlay input { padding: 8px; width: min(320px, 80vw); }
+#setupOverlay button { padding: 8px 16px; margin-top: 8px; }
+
+#emptyState { color: #fff; text-align: center; padding: 24px; }
+
+.feed { height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
+.slide { height: 100vh; scroll-snap-align: start; position: relative; display: flex; align-items: center; justify-content: center; }
+.slide video { max-height: 100%; max-width: 100%; }
+.label { position: absolute; bottom: 24px; left: 16px; color: #fff; text-shadow: 0 1px 3px #000; }
+
+.muteIcon { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); border: none; border-radius: 50%; padding: 0; -webkit-tap-highlight-color: transparent; }
+.muteIcon svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.8; }
+.slide.paused .muteIcon { display: flex; }
+
+.bufferSpinner { display: none; }
+.slide.buffering .bufferSpinner { display: block; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border: 3px solid rgba(255, 255, 255, 0.25); border-top-color: #fff; border-radius: 50%; animation: bufferSpin 0.8s linear infinite; pointer-events: none; }
+@keyframes bufferSpin { to { transform: rotate(360deg); } }
+
+.hideBtn { position: absolute; top: 24px; right: 16px; display: flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.55); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 20px; padding: 8px 14px; font-size: 14px; -webkit-tap-highlight-color: transparent; }
+.hideBtn svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 1.6; }
+.hideBtn.hidden { background: rgba(200, 50, 50, 0.55); border-color: rgba(255, 255, 255, 0.5); }
+
+.favBtn { position: absolute; top: 24px; left: 16px; display: flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, 0.55); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 20px; padding: 8px 14px; font-size: 14px; -webkit-tap-highlight-color: transparent; }
+.favBtn svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 1.6; }
+.favBtn.favorited { background: rgba(230, 180, 20, 0.55); border-color: rgba(255, 215, 100, 0.6); color: #ffd54f; }
+
+#homeScreen { position: relative; height: 100vh; display: flex; flex-direction: column; }
+.homeHalf { flex: 1; display: flex; align-items: center; justify-content: center; }
+.homeHalf:first-child { border-bottom: 0.5px solid rgba(255, 255, 255, 0.15); }
+.homeFull { flex: 1; display: flex; align-items: center; justify-content: center; }
+.tapZone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 28px; border-radius: 16px; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.tapZone:active { background: rgba(255, 255, 255, 0.08); }
+.tapZone svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 1.6; }
+.tapZone span { font-size: 18px; font-weight: 500; }
+
+.gearBtn { position: absolute; top: 20px; right: 20px; z-index: 2; background: rgba(255, 255, 255, 0.08); border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.gearBtn svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.4; }
+
+.layoutBtn { position: absolute; top: 20px; left: 20px; z-index: 2; background: rgba(255, 255, 255, 0.08); border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.layoutBtn svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.4; }
+
+.compass { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 150px; height: 150px; pointer-events: none; }
+.compassItem { display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.5); }
+.compassItem .arrow { font-size: 15px; line-height: 1; }
+.compassItem small { font-size: 11px; }
+.compass-up { grid-row: 1; grid-column: 2; }
+.compass-down { grid-row: 3; grid-column: 2; }
+.compass-left { grid-row: 2; grid-column: 1; }
+.compass-right { grid-row: 2; grid-column: 3; }
+
+#channelPicker { min-height: 100vh; box-sizing: border-box; padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
+.pickerList { display: flex; flex-direction: column; }
+.channelRow { display: flex; align-items: center; gap: 14px; padding: 16px 20px; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; border-bottom: 0.5px solid rgba(255, 255, 255, 0.1); }
+.channelRow:active { background: rgba(255, 255, 255, 0.08); }
+.channelRow.channelDisabled { opacity: 0.4; }
+.channelToggle { width: 20px; height: 20px; flex: none; }
+.channelIcon { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.08); }
+.channelIcon img { width: 100%; height: 100%; object-fit: cover; }
+.channelIcon svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 1.6; }
+.channelName { flex: 1; font-size: 17px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channelCount { color: rgba(255, 255, 255, 0.45); font-size: 14px; }
+.channelPausedBadge { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.1); padding: 3px 7px; border-radius: 6px; }
+.channelGearBtn { flex: none; background: rgba(255, 255, 255, 0.08); border: none; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.channelGearBtn svg { width: 17px; height: 17px; stroke: #fff; fill: none; stroke-width: 1.4; }
+
+.screenHeader { display: flex; align-items: center; gap: 12px; padding: 20px; }
+.screenHeader h1 { font-size: 19px; margin: 0; color: #fff; }
+.backBtn { background: rgba(255, 255, 255, 0.08); border: none; border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex: none; -webkit-tap-highlight-color: transparent; }
+.backBtn svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
+
+.settingsBody, .hiddenList { padding: 0 20px 40px; color: #fff; }
+.settingRow { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; font-size: 16px; }
+.settingRow input[type="checkbox"] { width: 20px; height: 20px; }
+.settingRow select { padding: 6px; border-radius: 6px; border: none; }
+.settingHint { color: rgba(255, 255, 255, 0.5); font-size: 13px; margin: 0 0 8px; }
+
+/* Settings + per-channel Settings screens only: grouped card rows with
+   section eyebrows, replacing the old flat checkbox+hint pattern for
+   these two screens specifically. Other screens (channel picker, hidden
+   videos) keep their existing flat-row look untouched. */
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(255, 255, 255, 0.35); padding: 18px 2px 10px; }
+.eyebrow:first-child { padding-top: 0; }
+
+.row { background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 14px; margin-bottom: 8px; color: #fff; }
+.rowLabel { font-size: 15px; font-weight: 500; margin-bottom: 10px; }
+
+/* N-segment toggle (2 options for a plain on/off, 3 for e.g. Playback
+   Order) -- every state stays visible as its own label, so most rows no
+   longer need a separate hint sentence explaining what "on" means. */
+.seg { display: grid; background: rgba(255, 255, 255, 0.06); border-radius: 9px; padding: 3px; position: relative; gap: 3px; }
+.segBtn { appearance: none; border: none; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; font-size: 13px; font-weight: 600; padding: 9px 6px; border-radius: 7px; cursor: pointer; transition: color .18s ease; position: relative; z-index: 1; text-align: center; line-height: 1.25; -webkit-tap-highlight-color: transparent; }
+.segBtn.active { color: #eaf1fd; }
+.segThumb { position: absolute; top: 3px; bottom: 3px; background: #2f7de1; border-radius: 7px; transition: transform .22s cubic-bezier(.4,0,.2,1); }
+.segCompact .segBtn { font-size: 12px; padding: 8px 4px; }
+
+/* Repeat card: Video/Feed mini-toggles side by side, sharing the same
+   "Infinite Loop / Once Through" wording -- the caption above each one
+   disambiguates scope instead of the wording having to. */
+.repeatGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.repeatCol { display: flex; flex-direction: column; gap: 8px; }
+.repeatCaption { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.35); }
+
+/* Title-filter blocklist builder (see buildTitleFilterBuilder in app.js):
+   word/phrase chips generate the actual regex behind the scenes. The
+   generated pattern is directly editable inside the disclosure below, so
+   the chips give a starting point a more advanced parent can still
+   hand-edit rather than being a completely separate "advanced mode." */
+.chipBox { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04); }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(47, 125, 225, 0.22); border: 1px solid rgba(47, 125, 225, 0.45); color: #eaf1fd; font-size: 13px; padding: 5px 6px 5px 10px; border-radius: 14px; }
+.chipRemove { appearance: none; border: none; background: rgba(255, 255, 255, 0.16); color: #fff; width: 16px; height: 16px; border-radius: 50%; font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; -webkit-tap-highlight-color: transparent; }
+.chipTextInput { flex: 1; min-width: 110px; border: none; background: transparent; color: #fff; font: inherit; font-size: 13.5px; padding: 5px 4px; outline: none; }
+.chipTextInput::placeholder { color: rgba(255, 255, 255, 0.3); }
+
+/* Retention (days) / cutoff-date inputs -- plain fields, no builder needed
+   the way the title filter/duration ones have (see buildTitleFilterBuilder/
+   buildDurationSlider above). */
+.plainInput { width: 100%; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04); color: #fff; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px; outline: none; }
+.plainInput::placeholder { color: rgba(255, 255, 255, 0.3); }
+.plainInput::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.6; }
+
+.patternDisclosure { margin-top: 10px; }
+.patternDisclosure summary { font-size: 12px; color: #6ea8ff; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.patternDisclosure summary::-webkit-details-marker { display: none; }
+.patternDisclosure summary::before { content: "\25b8 "; }
+.patternDisclosure[open] summary::before { content: "\25be "; }
+.patternTextarea { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.75); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; resize: vertical; }
+
+.durationSlider { width: 100%; padding-top: 2px; }
+.durationSliderLabels { display: flex; justify-content: space-between; font-size: 13px; color: rgba(255, 255, 255, 0.7); margin-bottom: 8px; }
+.durationSliderTrack { position: relative; height: 24px; }
+.durationSliderTrack::before { content: ''; position: absolute; top: 10px; left: 0; right: 0; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); }
+.durationSliderRange { position: absolute; top: 10px; height: 4px; border-radius: 2px; background: #2f7de1; }
+.durationSliderInput { position: absolute; top: 0; left: 0; width: 100%; height: 24px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; pointer-events: none; }
+.durationSliderInput::-webkit-slider-runnable-track { background: transparent; height: 4px; }
+.durationSliderInput::-moz-range-track { background: transparent; height: 4px; border: none; }
+.durationSliderInput::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #fff; border: 2px solid #2f7de1; cursor: pointer; }
+.durationSliderInput::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #2f7de1; cursor: pointer; }
+
+/* Single-handle stepped slider (see buildCutoffSlider in app.js) -- same
+   track/thumb look as .durationSlider above, just one native <input
+   type="range"> instead of two overlapping ones, since there's only one
+   value (a stop index) to represent, not a min/max pair. */
+.cutoffSlider { width: 100%; padding-top: 2px; }
+.cutoffSliderLabel { text-align: center; font-size: 13px; color: rgba(255, 255, 255, 0.7); margin-bottom: 8px; }
+.cutoffSliderInput { width: 100%; height: 24px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+.cutoffSliderInput::-webkit-slider-runnable-track { background: rgba(255, 255, 255, 0.2); height: 4px; border-radius: 2px; }
+.cutoffSliderInput::-moz-range-track { background: rgba(255, 255, 255, 0.2); height: 4px; border-radius: 2px; border: none; }
+.cutoffSliderInput::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: #fff; border: 2px solid #2f7de1; cursor: pointer; }
+.cutoffSliderInput::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #2f7de1; cursor: pointer; }
+
+.primaryBtn { margin-top: 16px; padding: 10px 20px; border-radius: 20px; border: none; background: #2f7de1; color: #fff; font-size: 15px; }
+.savedMsg { margin-left: 12px; color: rgba(255, 255, 255, 0.6); font-size: 14px; }
+.linkBtn { display: block; margin-top: 28px; background: none; border: none; color: #6ea8ff; font-size: 15px; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+.hiddenRow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid rgba(255, 255, 255, 0.1); }
+.hiddenThumb { width: 56px; height: 56px; border-radius: 8px; overflow: hidden; flex: none; background: rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; }
+.hiddenThumb img { width: 100%; height: 100%; object-fit: cover; }
+.hiddenThumb svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 1.6; }
+.hiddenLabel { flex: 1; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.hiddenLabel strong { font-size: 15px; }
+.hiddenLabel small { color: rgba(255, 255, 255, 0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hiddenActions { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.unhideBtn, .freeUpBtn { flex: none; padding: 8px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 13px; }
+.freeUpBtn { border-color: rgba(255, 120, 120, 0.5); }
+.freeUpBtn[disabled] { opacity: 0.35; border-color: rgba(255, 255, 255, 0.15); }
+
+/* ---- Layout screen: drag-and-drop editor for the six player overlays
+   (see renderLayout in app.js). The phone preview mirrors the kid's own
+   screen proportions -- the parent app is desktop-primary, so this is a
+   genuine scaled preview of a phone screen, not just decoration. */
+.layoutChipRow { display: flex; gap: 8px; padding: 0 0 16px; }
+.chip { flex: none; appearance: none; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.75); font: inherit; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chip:active { background: rgba(255, 255, 255, 0.16); }
+
+.layoutPhoneWrap { display: flex; justify-content: center; padding: 0 0 16px; }
+.layoutPhone { width: 240px; height: 500px; flex: none; background: #050608; border-radius: 30px; padding: 8px; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.layoutPhoneScreen { position: relative; width: 100%; height: 100%; border-radius: 24px; overflow: hidden; background: #000; }
+
+/* A representative 9:16 (the common Shorts ratio) letterboxed box, so
+   dragging something to "the bottom edge" here means the same thing it
+   will on the real kid player -- see player/style.css's .overlayBox for
+   the exact same technique applied to the actual video. Not pixel-perfect
+   for every real video (each one's own aspect ratio varies), but far more
+   representative than assuming the video fills the whole phone frame. */
+.layoutVideoBox { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; aspect-ratio: 9 / 16; overflow: hidden; }
+.layoutFakeVideo { position: absolute; inset: 0; background: linear-gradient(160deg, #1c2530, #0a0d12 70%); }
+
+/* The centering transform lives on the wrapper (.layoutEl) itself, not an
+   inner child -- .selected's box-shadow paints on .layoutEl's own box, so
+   putting the transform on a child instead would render the ring at the
+   wrapper's untranslated position, visibly missing the button it's
+   supposed to highlight. */
+.layoutEl { position: absolute; transform: translate(-50%, -50%); cursor: grab; touch-action: none; }
+.layoutEl.off { opacity: 0.42; filter: grayscale(0.5); }
+.layoutEl.selected { box-shadow: 0 0 0 2px #2f7de1, 0 0 0 5px rgba(47, 125, 225, 0.35); border-radius: 10px; }
+/* Channel Label/Caption anchor from their LEFT edge instead of center --
+   two classes beats .layoutEl's one, so this wins regardless of source
+   order. See player/style.css's identical .label/.captionEl comment for
+   why text needs a different anchor than the icon elements. */
+.layoutEl.layoutElLeftAnchor { transform: translateY(-50%); }
+
+.layoutElIcon { width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; }
+.layoutElIcon svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 1.8; }
+.layoutElIcon.filled svg { fill: #ffd54f; stroke: #ffd54f; }
+.layoutEl.off .layoutElIcon { background: rgba(255, 255, 255, 0.06); border-style: dashed; }
+
+/* The dashed outline + faint fill show the actual reserved box, not just
+   the text inside it -- the real bug this fixes: a parent had no way to
+   see how much wider the true box was than the short text sitting in it,
+   so dragging it near an edge clipped far more than expected once a real
+   (often longer) channel name/title rendered on the actual kid player. */
+.layoutElText { box-sizing: border-box; color: #fff; text-shadow: 0 1px 3px #000; font-size: 11px; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 5px; padding: 3px 6px; border: 1px dashed rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); border-radius: 6px; }
+.layoutElAvatar { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); flex: none; }
+/* An explicit width (not max-width), left-aligned -- matches the real
+   player's .captionEl exactly (itself the positioned element there, so a
+   max-width alone would shrink-wrap instead of actually reaching it; see
+   that rule's own comment). 216px = 90% of this preview's 240px-wide
+   video box, same proportion the real player uses. */
+.layoutElCaption { width: 216px; white-space: normal; text-align: left; font-size: 10px; line-height: 1.3; }
+
+.layoutElBarWrap { left: 6%; right: 6%; transform: translateY(-50%); }
+.layoutElBarTrack { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.85); }
+.layoutEl.off .layoutElBarTrack { height: 0; border-top: 2px dashed rgba(255, 255, 255, 0.4); }

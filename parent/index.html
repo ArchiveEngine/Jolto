@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shorts Vault -- Parent Controls</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="setupOverlay">
+  <p>Enter your server's addresses (same private-network hostname/IP, different ports -- <strong>http://</strong>, not https://, and a colon before the port number, e.g. <code>http://100.x.x.x:6065</code>):</p>
+  <label>Media server URL (webdav) <input id="mediaUrlInput" type="text" placeholder="http://your-server-address:6065"></label>
+  <label>Control server URL (control-api) <input id="controlUrlInput" type="text" placeholder="http://your-server-address:6066"></label>
+  <button id="saveUrls">Save</button>
+</div>
+<div id="app"></div>
+<script src="app.js"></script>
+</body>
+</html>

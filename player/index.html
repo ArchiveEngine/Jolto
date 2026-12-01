@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stillwater</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<!-- iOS Safari ignores the manifest above entirely for both of these --
+     "Add to Home Screen" without them opens back in a regular Safari tab
+     (address bar and all), same failure mode the manifest's `icons` array
+     just fixed for Chrome/Android. -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stillwater">
+<meta name="theme-color" content="#2C3539">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="setupOverlay">
+  <p>Enter the base URL for your server<br>(its private-network hostname/IP + port -- <strong>http://</strong>, not https://, and a colon before the port), e.g.<br><code>http://100.x.x.x:6065</code></p>
+  <input id="baseUrlInput" type="text" placeholder="http://your-server-address:6065">
+  <button id="saveBaseUrl">Save</button>
+</div>
+<div id="app"></div>
+<script src="app.js"></script>
+</body>
+</html>

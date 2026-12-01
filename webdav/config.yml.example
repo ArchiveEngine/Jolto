@@ -1,0 +1,35 @@
+# Copy to config.yml before starting the stack.
+address: 0.0.0.0
+port: 6065
+directory: /data
+permissions: R
+
+# CORS is needed so the web player (which may be hosted on a different
+# origin, e.g. GitHub Pages) is allowed to fetch manifest.json and video
+# files from this server.
+cors:
+  enabled: true
+  allowed_hosts:
+    - "*"
+  allowed_methods:
+    - GET
+    - HEAD
+    - OPTIONS
+
+# --- Security model ---
+# There is no `users:` block below, so this server has NO app-level
+# authentication. That is intentional for a first pass: this port should
+# only ever be reachable through whatever private remote-access network you
+# chose (Tailscale, ZeroTier, Netbird, self-hosted WireGuard, etc. — see
+# the README's "Remote access" section) — never port-forwarded directly on
+# your router. That private network's own device auth is what's actually
+# gating access, not this file.
+#
+# If you want a second layer of auth on top of that, uncomment the block
+# below. Be aware this makes the browser pop its own native login prompt
+# (the <video> tag can't attach an Authorization header), so it trades away
+# some of the "just works" feel.
+#
+# users:
+#   - username: family
+#     password: change-me

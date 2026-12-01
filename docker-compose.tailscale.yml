@@ -1,0 +1,52 @@
+# Optional add-on: join your tailnet, and let Stillwater see who is connecting.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d
+# or put these two lines in .env and just run `docker compose up -d`:
+#   COMPOSE_PATH_SEPARATOR=:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.tailscale.yml
+#
+# The same files work on Windows, macOS and Linux (Docker Desktop or Engine).
+# See docs/NETWORK.md for the full walkthrough.
+#
+# How it works: a small Tailscale container becomes a device on your tailnet, and the
+# web service shares its network. Tailnet traffic then reaches Stillwater with the caller's
+# real Tailscale address, which the app checks against the access rules you set in
+# Parent app > Settings > Who can open the apps.
+#
+# BIND_ADDR decides who on the local network can ALSO connect:
+#   BIND_ADDR=0.0.0.0     (default) this computer's local network and Tailscale
+#   BIND_ADDR=127.0.0.1   only this computer and Tailscale (nothing else on the LAN)
+services:
+  tailscale:
+    image: tailscale/tailscale:stable
+    container_name: stillwater-tailscale
+    hostname: ${TS_HOSTNAME:-stillwater}
+    restart: unless-stopped
+    environment:
+      # Optional. Leave blank and open `docker compose logs tailscale` for a one-time sign-in link,
+      # or create a (preferably reusable-off, expiring) key at https://login.tailscale.com/admin/settings/keys
+      - TS_AUTHKEY=${TS_AUTHKEY:-}
+      - TS_HOSTNAME=${TS_HOSTNAME:-stillwater}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+    cap_add: [NET_ADMIN, NET_RAW]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ./tailscale-state:/var/lib/tailscale
+      - tailscale-sock:/var/run/tailscale
+    # The web service lives inside this container's network, so its ports are published here.
+    ports:
+      - "${BIND_ADDR:-0.0.0.0}:${WEB_PORT:-8090}:8090"
+      - "${BIND_ADDR:-0.0.0.0}:${PARENT_PORT:-8082}:8091"
+
+  web:
+    network_mode: service:tailscale
+    ports: !reset []
+    depends_on:
+      - tailscale
+    volumes:
+      - tailscale-sock:/var/run/tailscale:ro
+
+volumes:
+  tailscale-sock:
