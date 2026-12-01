@@ -1,3 +1,4 @@
+@font-face { font-family: 'Fredoka'; src: url(/fonts/Fredoka.ttf) format('truetype'); font-weight: 300 700; font-display: swap; }
 /* Stillwater -- YouTube-style layout. Dark theme tokens first; everything below
    reads them so a light theme is just another token block. */
 :root {
@@ -39,7 +40,8 @@ svg { display: block; fill: currentColor; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
 .icon-btn:hover { background: var(--hover); }
 .logo { display: flex; align-items: center; gap: 4px; margin: 0 14px 0 16px; height: 56px; letter-spacing: -0.5px; font-weight: 700; font-size: 20px; }
-.logo svg { width: 30px; height: 22px; }
+.logo img { width: 28px; height: 28px; border-radius: 7px; flex: none; }
+.logo span { font-family: 'Fredoka', system-ui, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: 0; margin-left: 4px; }
 .mh-center { display: flex; align-items: center; flex: 0 1 732px; min-width: 0; margin-left: 40px; }
 .search { display: flex; flex: 1; min-width: 0; }
 .search input {

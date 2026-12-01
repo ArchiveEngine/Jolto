@@ -90,7 +90,7 @@ function shell(active, content) {
     h('a', { href: '#/' + k, class: k === active ? 'on' : '' }, label, k === 'review' && reviewCount ? h('span', { class: 'badge' }, reviewCount) : null)));
   return h('div', { class: 'shell' },
     h('aside', { class: 'side' },
-      h('div', { class: 'brand' }, h('i', { html: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/></svg>' }), 'Stillwater Parent'),
+      h('div', { class: 'brand' }, h('img', { src: '/parent/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Stillwater Parent')),
       nav,
       h('div', { class: 'foot' }, h('button', { class: 'btn sm', onclick: async () => { await run(() => api.post('/admin/api/auth/logout')); route(); } }, 'Log out'))),
     h('main', { class: 'main' }, content));
@@ -114,7 +114,7 @@ async function loginScreen(setup) {
   };
   [pin, pin2, code].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
   $app.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card stack' },
-    h('div', { class: 'brand', style: 'padding:0' }, h('i', { html: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/></svg>' }), 'Stillwater Parent'),
+    h('div', { class: 'brand', style: 'padding:0' }, h('img', { src: '/parent/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Stillwater Parent')),
     setup ? h('p', { class: 'muted small', style: 'margin:0' }, 'First time here. Choose a parent PIN. To prove you own this computer, enter the setup code from the file ', h('code', null, 'data/admin_setup_code.txt'), ' (it is also printed in the stillwater-web container log).') : h('p', { class: 'muted small', style: 'margin:0' }, 'Enter the parent PIN to continue.'),
     setup ? code : null, pin, setup ? pin2 : null, err,
     h('button', { class: 'btn primary', onclick: go }, setup ? 'Create PIN' : 'Unlock'))));

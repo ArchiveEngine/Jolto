@@ -1,3 +1,4 @@
+@font-face { font-family: 'Fredoka'; src: url(/parent/fonts/Fredoka.ttf) format('truetype'); font-weight: 300 700; font-display: swap; }
 /* Stillwater Parent: calm, readable, works on a phone. Light by default, dark follows the device. */
 :root {
   --bg: #f4f6f7; --card: #ffffff; --text: #1d2428; --muted: #5d6b73; --line: #dfe5e8;
@@ -26,7 +27,8 @@ h3 { font-size: 15px; margin: 0 0 6px; }
 .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
 .side { background: var(--card); border-right: 1px solid var(--line); padding: 16px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; padding: 4px 8px 16px; }
-.brand i { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; }
+.brand img { width: 28px; height: 28px; border-radius: 7px; flex: none; }
+.brand span { font-family: 'Fredoka', system-ui, sans-serif; font-weight: 600; font-size: 19px; }
 .brand svg { width: 18px; height: 18px; fill: #fff; }
 .nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 500; }
 .nav a:hover { background: var(--chip); }

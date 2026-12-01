@@ -298,7 +298,7 @@ function buildShell() {
     h('div', { class: 'mh-start' },
       h('button', { class: 'icon-btn', 'aria-label': 'Guide', onclick: toggleGuide }, icon('menu')),
       link('/', { class: 'logo', 'aria-label': 'Stillwater home' },
-        h('svg', { viewBox: '0 0 32 22', html: '<rect width="32" height="22" rx="6" fill="#1fb5a8"/><path d="M13 5.5v11l9-5.5z" fill="#fff"/>' }),
+        h('img', { src: '/icons/logo-mark.png', alt: '', width: 28, height: 28 }),
         h('span', null, 'Stillwater'))),
     h('div', { class: 'mh-center' },
       h('button', { class: 'icon-btn mback', 'aria-label': 'Back', onclick: () => document.body.classList.remove('m-search') }, icon('back')),
@@ -334,7 +334,7 @@ function renderGuide() {
   const item = (href, ic, label) => link(href, { class: 'guide-item' + (path === href ? ' active' : '') }, icon(ic), h('span', null, label));
   const full = h('div', { class: 'guide-full' },
     h('div', { class: 'guide-head' }, h('button', { class: 'icon-btn', onclick: () => document.body.classList.remove('guide-overlay'), 'aria-label': 'Close guide' }, icon('menu')),
-      link('/', { class: 'logo', style: 'margin-left:12px' }, h('svg', { viewBox: '0 0 32 22', html: '<rect width="32" height="22" rx="6" fill="#1fb5a8"/><path d="M13 5.5v11l9-5.5z" fill="#fff"/>' }), h('span', null, 'Stillwater'))),
+      link('/', { class: 'logo', style: 'margin-left:12px' }, h('img', { src: '/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Stillwater'))),
     item('/', 'home', 'Home'), item('/shorts', 'shorts', 'Shorts'), item('/feed/subscriptions', 'subs', 'Subscriptions'),
     h('div', { class: 'guide-sep' }),
     h('div', { class: 'guide-title' }, 'Explore'),
