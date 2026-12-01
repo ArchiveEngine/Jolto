@@ -140,11 +140,11 @@ async function pageOverview() {
       h('button', { class: 'btn', onclick: async () => { await run(() => api.post('/admin/api/extra-time', { minutes: 15 }), '+15 minutes'); refresh(); } }, '+15 min'),
       h('button', { class: 'btn', onclick: async () => { await run(() => api.post('/admin/api/extra-time', { minutes: 30 }), '+30 minutes'); refresh(); } }, '+30 min'),
       h('a', { class: 'btn', href: '#/time', style: 'text-decoration:none' }, 'Set limits')),
-    !lim.enabled && !lim.quiet.enabled ? h('div', { class: 'muted small' }, 'No daily limit or quiet hours are set yet. She can watch as long as she likes.') : null);
+    !lim.enabled && !lim.quiet.enabled ? h('div', { class: 'muted small' }, 'No daily limit or quiet hours are set yet, so watching is unlimited.') : null);
 
   const L = o.library;
   const stats = h('div', { class: 'grid g3' }, [
-    [L.videos, 'Videos she can see'], [L.shorts, 'Shorts she can see'], [L.channels, 'Channels'],
+    [L.videos, 'Videos visible'], [L.shorts, 'Shorts visible'], [L.channels, 'Channels'],
     [L.pending, 'Waiting for your review'], [L.hidden + L.blocked, 'Hidden or blocked'],
   ].map(([n, label]) => h('div', { class: 'card stat' }, h('b', null, n), h('span', null, label))));
 
@@ -180,9 +180,9 @@ async function pageActivity() {
     [7, 14, 30].map(n => h('option', { value: n, selected: n === days }, `Last ${n} days`)));
   const sum = a.days.reduce((x, d) => x + d.seconds, 0), nonzero = a.days.filter(d => d.seconds > 0).length;
   const maxCh = Math.max(1, ...a.topChannels.map(c => c.seconds));
-  return shell('activity', [h('div', { class: 'pagehead' }, h('div', null, h('h1', null, 'Activity'), h('div', { class: 'muted' }, 'What she has been watching')), sel),
+  return shell('activity', [h('div', { class: 'pagehead' }, h('div', null, h('h1', null, 'Activity'), h('div', { class: 'muted' }, `What ${K()} has been watching`)), sel),
     h('div', { class: 'card' }, h('div', { class: 'row spread wrap' }, h('h2', { style: 'margin:0' }, 'Minutes watched per day'),
-      h('span', { class: 'muted small' }, nonzero ? `Average on days she watched: ${fmtMin(sum / nonzero)}` : 'No watching recorded yet')), chart,
+      h('span', { class: 'muted small' }, nonzero ? `Average on days with watching: ${fmtMin(sum / nonzero)}` : 'No watching recorded yet')), chart,
       h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--brand)' }), 'Videos'), h('span', null, h('i', { style: 'background:#e0a030' }), 'Shorts'))),
     h('div', { style: 'height:14px' }),
     h('div', { class: 'grid g2' },
@@ -218,7 +218,7 @@ async function pageTime() {
       quiet: { enabled: f.qOn.querySelector('input').checked, start: f.qs.value || '20:00', end: f.qe.value || '07:00' } } }), 'Saved');
     if (r) route();
   };
-  return shell('time', [h('div', { class: 'pagehead' }, h('div', null, h('h1', null, 'Screen time'), h('div', { class: 'muted' }, 'Daily limits and quiet hours. She sees a friendly "all done" screen when time is up.'))),
+  return shell('time', [h('div', { class: 'pagehead' }, h('div', null, h('h1', null, 'Screen time'), h('div', { class: 'muted' }, 'Daily limits and quiet hours. A friendly "all done" screen appears when time is up.'))),
     h('div', { class: 'grid g2' },
       h('div', { class: 'card stack' }, h('div', { class: 'row spread' }, h('h2', { style: 'margin:0' }, 'Daily limit'), f.enabled),
         h('div', { class: 'row wrap' }, h('label', { class: 'field' }, 'School days (Mon–Fri), minutes', f.wk), h('label', { class: 'field' }, 'Weekends, minutes', f.we)),
@@ -241,7 +241,7 @@ async function pageReview() {
   const pendingByChan = {};
   r.pending.forEach(v => (pendingByChan[v.channel] = pendingByChan[v.channel] || []).push(v));
   const pendingCard = h('div', { class: 'card' }, h('h2', null, `Waiting for your approval (${r.pending.length})`),
-    h('div', { class: 'muted small', style: 'margin:-6px 0 8px' }, 'New videos from channels set to “needs review” stay hidden from her until you approve them.'),
+    h('div', { class: 'muted small', style: 'margin:-6px 0 8px' }, 'New videos from channels set to “needs review” stay hidden until you approve them.'),
     r.pending.length ? Object.entries(pendingByChan).map(([chan, vs]) => h('div', { style: 'margin-bottom:12px' },
       h('div', { class: 'row spread wrap' }, h('b', null, chan), h('button', { class: 'btn sm', onclick: async () => { await run(() => api.post('/admin/api/approve-channel', { name: chan }), 'Approved all'); route(); } }, `Approve all ${vs.length}`)),
       vs.map(v => h('div', { class: 'vrow' }, thumb(v), h('div', { class: 'info' }, h('div', { class: 't' }, v.title), h('div', { class: 'muted small' }, v.short ? 'Short' : fmtDur(v.duration), ' • added ', fmtAgo(v.added)),
@@ -278,7 +278,7 @@ async function pageChannels() {
         h('div', { class: 'muted small' }, `${c.videos} videos • ${c.shorts} Shorts • ${c.sizeGB} GB • last new ${fmtAgo(c.lastAdded)}`,
           c.hidden ? ` • ${c.hidden} hidden` : '', c.pending ? ` • ${c.pending} waiting` : ''),
         h('div', { class: 'toggles', style: 'margin-top:8px' },
-          h('label', { class: 'tg' }, toggle(c.enabled, async on => { await set(c.name, { enabled: on }, on ? 'Channel is visible again' : 'Channel hidden and downloads paused'); }), 'Show to her'),
+          h('label', { class: 'tg' }, toggle(c.enabled, async on => { await set(c.name, { enabled: on }, on ? 'Channel is visible again' : 'Channel hidden and downloads paused'); }), 'Show'),
           h('label', { class: 'tg' }, toggle(c.review, async on => { await set(c.name, { review: on }, on ? 'New videos will need your approval' : 'Review turned off'); }), 'Approve new videos first'),
           h('label', { class: 'tg' }, toggle(c.music, async on => { await set(c.name, { music: on }, on ? 'Counted as music' : 'Removed from music'); }), 'Music channel'))),
       h('div', null, h('button', { class: 'btn sm', onclick: () => channelSettings(c) }, 'Download settings')));
@@ -378,7 +378,7 @@ async function pageSettings() {
     api.get('/admin/api/config'), api.get('/admin/api/downloads').catch(() => null), api.get('/admin/api/ops')]);
 
   // profile
-  const name = h('input', { type: 'text', maxlength: 40, value: prof.name, placeholder: 'Her name' });
+  const name = h('input', { type: 'text', maxlength: 40, value: prof.name, placeholder: 'Child’s name' });
   const file = h('input', { type: 'file', accept: 'image/*', class: 'hidden' });
   const av = h('div', { style: 'width:64px;height:64px;border-radius:50%;background:#6b3fa0;color:#fff;display:grid;place-items:center;font-size:26px;font-weight:600;overflow:hidden;flex:none' });
   const paintAv = p => { if (p.hasAvatar) av.replaceChildren(h('img', { src: `/profile-avatar?v=${p.version}`, style: 'width:100%;height:100%;object-fit:cover' })); else av.replaceChildren((p.name || 'S').charAt(0).toUpperCase()); };
@@ -393,12 +393,12 @@ async function pageSettings() {
     } catch { toast('That picture couldn’t be used'); }
     file.value = '';
   });
-  const profileCard = h('div', { class: 'card stack' }, h('h2', { style: 'margin:0' }, 'Her profile'),
+  const profileCard = h('div', { class: 'card stack' }, h('h2', { style: 'margin:0' }, 'Profile'),
     h('div', { class: 'row' }, av, h('div', { class: 'stack', style: 'gap:6px' }, h('button', { class: 'btn sm', onclick: () => file.click() }, 'Change picture'),
       h('button', { class: 'btn sm', onclick: async () => { const p = await run(() => api.post('/admin/api/profile', { clearAvatar: true }), 'Picture removed'); if (p) paintAv(p); } }, 'Remove picture')), file),
     h('div', { class: 'row' }, name, h('button', { class: 'btn primary', onclick: async () => { const p = await run(() => api.post('/admin/api/profile', { name: name.value }), 'Saved'); if (p) paintAv(p); } }, 'Save name')),
-    h('div', { class: 'row spread' }, h('div', null, 'Let her edit her own name and picture', h('div', { class: 'muted small' }, 'When off, the Edit profile button disappears for her.')),
-      toggle(prof.kidCanEdit, async on => { await run(() => api.post('/admin/api/profile', { kidCanEdit: on }), on ? 'She can edit her profile' : 'Profile editing locked'); })));
+    h('div', { class: 'row spread' }, h('div', null, 'Let the child edit their own name and picture', h('div', { class: 'muted small' }, 'When off, the Edit profile button disappears in the child’s app.')),
+      toggle(prof.kidCanEdit, async on => { await run(() => api.post('/admin/api/profile', { kidCanEdit: on }), on ? 'Profile editing allowed' : 'Profile editing locked'); })));
 
   // shorts feed
   const sh = shorts || {};
@@ -407,7 +407,7 @@ async function pageSettings() {
   const sw = (key, label, hint) => h('div', { class: 'row spread' }, h('div', null, label, hint ? h('div', { class: 'muted small' }, hint) : null),
     toggle(!!sh[key], async on => { await run(() => api.post('/admin/api/shorts-settings', { [key]: on }), 'Saved'); }));
   const shortsCard = h('div', { class: 'card stack' }, h('h2', { style: 'margin:0' }, 'Shorts feed'), shorts ? [
-    h('label', { class: 'field' }, 'Order', order), sw('loopFeed', 'Loop back to the start at the end'), sw('autoAdvance', 'Move to the next Short when one ends', 'Otherwise each Short repeats until she swipes.'),
+    h('label', { class: 'field' }, 'Order', order), sw('loopFeed', 'Loop back to the start at the end'), sw('autoAdvance', 'Move to the next Short when one ends', 'Otherwise each Short repeats until swiped away.'),
     sw('startMuted', 'Start with sound off')] : h('div', { class: 'muted' }, 'Not available right now (the control service did not answer).'));
 
   // blocked words
@@ -419,7 +419,7 @@ async function pageSettings() {
   const add = () => { const w = winput.value.trim(); if (w) { words.push(w); winput.value = ''; saveWords(); } };
   winput.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
   const wordsCard = h('div', { class: 'card stack' }, h('h2', { style: 'margin:0' }, 'Blocked words'),
-    h('div', { class: 'muted small' }, 'Any video whose title or tags contain one of these is hidden from her automatically, including future downloads.'),
+    h('div', { class: 'muted small' }, 'Any video whose title or tags contain one of these is hidden automatically, including future downloads.'),
     h('div', { class: 'row' }, winput, h('button', { class: 'btn', onclick: add }, 'Add')), wordBox);
 
   // downloads
@@ -438,7 +438,7 @@ async function pageSettings() {
   try {
     const net = await api.get('/admin/api/network');
     const ts = net.tailscale;
-    const LABEL = { kid: ['Her app', 'The child’s app'], parent: ['Parent app', 'This page'], ops: ['Hermes', 'Automation helper (also needs its key)'] };
+    const LABEL = { kid: [prof.name ? prof.name + '’s app' : 'Kid app', 'The child’s app'], parent: ['Parent app', 'This page'], ops: ['Hermes', 'Automation helper (also needs its key)'] };
     netCard.append(h('div', { class: 'muted small' }, ts.available
       ? `Tailscale is connected (${ts.tailnet}). You are connecting ${net.you.class === 'tailnet' ? 'over Tailscale' + (net.you.login ? ' as ' + net.you.login : '') : 'from the local network or this computer'}.`
       : 'Tailscale isn’t connected to this server, so only “Anyone” can be used. Follow docs/NETWORK.md to switch it on.'));
@@ -484,6 +484,8 @@ async function pageSettings() {
 }
 
 // ------------------------------------------------------------------- router
+let KID = '';                       // the child's profile name, when one is set
+const K = () => KID || 'your child';
 const ROUTES = { overview: pageOverview, activity: pageActivity, time: pageTime, review: pageReview, channels: pageChannels, library: pageLibrary, settings: pageSettings };
 let token = 0;
 async function route() {
@@ -492,6 +494,7 @@ async function route() {
   try { st = await api.get('/admin/api/auth/status'); } catch { $app.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card' }, 'Can’t reach the server.'))); return; }
   if (st.setup) return loginScreen(true);
   if (!st.authed) return loginScreen(false);
+  try { KID = (await api.get('/admin/api/profile')).name || ''; } catch { /* keep previous */ }
   const key = (location.hash.replace(/^#\//, '') || 'overview').split('?')[0];
   const page = ROUTES[key] || pageOverview;
   try {

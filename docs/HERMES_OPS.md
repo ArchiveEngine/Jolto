@@ -44,7 +44,7 @@ logged (method, path, status) and shown in **Settings → Hermes → Recent Herm
 | `kind` | `target` | If the parent approves |
 |---|---|---|
 | `hide_video` | video id | The video is hidden from the child app. |
-| `review_channel` | channel name | New videos from that channel need approval before she sees them. |
+| `review_channel` | channel name | New videos from that channel need approval before they appear in the child's app. |
 | `disable_channel` | channel name | Channel is hidden and PinchFlat stops downloading it. |
 | `tag_music` / `untag_music` | video id or channel name | Counts (or stops counting) as Music. |
 | `prune_candidate` | video id | **Deletes the file** (parent gets an extra confirmation). Use only to free space. |
@@ -69,7 +69,7 @@ that way: do not give Hermes any other route to the library (no direct file or d
    questionable `POST` a `hide_video` proposal with a one-sentence reason. Check `GET /proposals` first to avoid duplicates.
 2. **Weekly health report.** `GET /health` and `GET /summary`. Report disk trend, stale channels, and whether
    downloads are flowing. For channels that stopped posting, suggest a `note`.
-3. **Variety check.** From `GET /channels` and `GET /activity`, notice if she watches only one channel or the
+3. **Variety check.** From `GET /channels` and `GET /activity`, notice if only one channel is being watched or the
    library is mostly Shorts, and `POST` `suggest_channel` proposals (with `payload.url`) for age-appropriate channels.
 4. **Space.** If disk is below 15 %, propose a few `prune_candidate`s (old, long, already-watched, low value).
 

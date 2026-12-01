@@ -29,11 +29,14 @@ services:
       - TS_HOSTNAME=${TS_HOSTNAME:-stillwater}
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=false
+      # Also expose PinchFlat's (login-less) page over the tailnet only: stillwater:8945
+      - TS_SERVE_CONFIG=/config/serve.json
     cap_add: [NET_ADMIN, NET_RAW]
     devices:
       - /dev/net/tun:/dev/net/tun
     volumes:
       - ./tailscale-state:/var/lib/tailscale
+      - ./tailscale/serve.json:/config/serve.json:ro
       - tailscale-sock:/var/run/tailscale
     # The web service lives inside this container's network, so its ports are published here.
     ports:

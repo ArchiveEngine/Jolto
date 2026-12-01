@@ -812,7 +812,7 @@ class Handler(BaseHTTPRequestHandler):
             for r in db.execute("select id, name, builtin from playlists order by (builtin = 'watch_later') desc, (builtin is null), id"):
                 ids = [x["video_id"] for x in db.execute("select video_id from playlist_items where playlist_id=? order by at desc", (r["id"],))]
                 rows.append(row("pl-%d" % r["id"], r["name"], ids, "/playlist?list=%s" % (r["builtin"] or r["id"])))
-            # Order: Saved Shorts, Liked videos, Watch later, then everything else (Favorites, her own playlists).
+            # Order: Saved Shorts, Liked videos, Watch later, then everything else (Favorites, the child's own playlists).
             return self.send_json({"rows": rows})
 
         if p == "/api/channels":

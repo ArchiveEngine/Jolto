@@ -18,17 +18,17 @@ Forgot the PIN? Stop the stack, delete `data\admin.json`, start it again, and a 
 |---|---|
 | **Overview** | Today's watch time against the limit, lock / +15 / +30 min buttons, things that need attention (low disk, nothing downloading, videos waiting), library and download numbers. |
 | **Activity** | Minutes watched per day (videos vs Shorts), top channels, most watched, recent history. |
-| **Screen time** | Daily limit (school days / weekends), optional separate Shorts limit, quiet hours (can cross midnight). When time is up she sees a friendly "all done" screen and the videos themselves stop loading. |
+| **Screen time** | Daily limit (school days / weekends), optional separate Shorts limit, quiet hours (can cross midnight). When time is up a friendly "all done" screen and the videos themselves stop loading. |
 | **Review** | Videos waiting for your approval, and suggestions from Hermes. |
-| **Channels** | Per channel: *Show to her*, *Approve new videos first*, *Music channel*, and PinchFlat download rules (title filter, length, delete-after, cutoff date). |
+| **Channels** | Per channel: *Show*, *Approve new videos first*, *Music channel*, and PinchFlat download rules (title filter, length, delete-after, cutoff date). |
 | **Library** | Search every video. Hide / unhide, approve, mark as music, or delete (permanent). |
-| **Settings** | Her name and picture (and whether she may change them), Shorts feed behaviour, blocked words, download speed limit, change PIN, Hermes key. |
+| **Settings** | The child's name and picture (and whether they may change them), Shorts feed behaviour, blocked words, download speed limit, change PIN, Hermes key. |
 
 ## How the controls work
 
-* **Hide** removes a video from her app but keeps the file. **Delete** removes the file and tells PinchFlat not to download it again.
+* **Hide** removes a video from the kid app but keeps the file. **Delete** removes the file and tells PinchFlat not to download it again.
 * **Approve new videos first** (per channel): everything already downloaded stays visible; only videos that arrive *after* you turn it on wait in Review.
 * **Blocked words** match whole words in titles and tags, now and for future downloads.
-* **Disabled channel** is hidden from her *and* PinchFlat stops checking it.
+* **Disabled channel** is hidden from the kid app *and* PinchFlat stops checking it.
 * Screen-time is enforced by the server, not just the page: while locked the video files themselves are refused.
 * Adding new channels is done in PinchFlat (button on the Channels page). New channels automatically get the default download rules.

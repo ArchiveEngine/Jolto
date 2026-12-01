@@ -15,7 +15,9 @@ services:
     environment:
       - TZ=${TZ:-America/New_York}
     ports:
-      - "${PINCHFLAT_PORT:-8945}:8945"
+      # PinchFlat has no login. Default: only this computer. Set PINCHFLAT_BIND=0.0.0.0 to open it to your
+      # local network, or use docker-compose.tailscale.yml to reach it over your tailnet only.
+      - "${PINCHFLAT_BIND:-127.0.0.1}:${PINCHFLAT_PORT:-8945}:8945"
     volumes:
       - ./pinchflat-config:/config
       - ${DOWNLOADS_PATH:-./downloads}:/downloads

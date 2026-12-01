@@ -821,7 +821,7 @@ async function pageShorts(startId) {
     cur.video.muted = muted;
     cur.video.play().catch(() => {
       // The browser blocked sound before any tap. Play silently for now and flag it so the
-      // first touch or key press brings the sound back (this does not change her saved choice).
+      // first touch or key press brings the sound back (this does not change the saved choice).
       soundBlocked = true; cur.video.muted = true; muted = true; secs.forEach(paintMute);
       cur.video.play().catch(() => {});
     });
@@ -1257,7 +1257,7 @@ function createPlayer(v, { next, onAdvance, onTheater, theater }) {
 }
 
 // ------------------------------------------------- screen time (parent limits)
-// The server decides when she may watch (limits, quiet hours, "lock now"). This file only
+// The server decides when watching is allowed (limits, quiet hours, "lock now"). This file only
 // reports watch time and shows a friendly screen; /media also refuses while locked.
 let kidStatus = { locked: false, shortsLocked: false };
 let lockEl = null;

@@ -129,3 +129,9 @@ code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; b
   .main { padding: 16px 14px 64px; }
   .vrow img { width: 88px; }
 }
+
+/* Phones: give the title and stats the full row; the action buttons wrap underneath. */
+@media (max-width: 600px) {
+  .vrow { flex-wrap: wrap; align-items: flex-start; }
+  .vrow .acts { flex: 1 1 100%; justify-content: flex-start; }
+}
