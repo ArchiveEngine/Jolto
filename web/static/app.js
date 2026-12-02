@@ -216,7 +216,7 @@ function emptyState(title, body) { return h('div', { class: 'empty' }, h('b', nu
 let profile = { name: '', kidCanEdit: true, hasAvatar: false, version: 0 };
 async function loadProfile() { try { profile = await api.get('/api/profile'); } catch { /* keep defaults */ } }
 const displayName = () => profile.name || 'You';
-const initial = () => (profile.name || 'S').trim().charAt(0).toUpperCase();
+const initial = () => displayName().trim().charAt(0).toUpperCase();
 function fillAvatar(el) {
   if (profile.hasAvatar) {
     const img = h('img', { src: `/profile-avatar?v=${profile.version}`, alt: '', style: 'width:100%;height:100%;border-radius:50%;object-fit:cover;display:block' });
@@ -447,10 +447,10 @@ async function pageHome() {
     chipHost.replaceChildren(chipsRow(['All', 'Music', ...channelsWithVideos], active, label => { if (label === 'Music') { navigate('/feed/music'); return; } active = label; paint(); }));
     const list = active === 'All' ? data.videos : data.videos.filter(v => v.channel === active);
     const first = list.slice(0, 8), rest = list.slice(8);
-    gridHost.replaceChildren(
+    gridHost.replaceChildren(...[
       list.length ? h('div', { class: 'grid' }, first.map(videoCard)) : emptyState('No videos here yet', 'New videos will appear after the next download.'),
       active === 'All' ? shortsShelf(data.shorts) : null,
-      rest.length ? h('div', { class: 'grid' }, rest.map(videoCard)) : null);
+      rest.length ? h('div', { class: 'grid' }, rest.map(videoCard)) : null].filter(Boolean));
   };
   paint();
   wrap.append(chipHost, gridHost);
