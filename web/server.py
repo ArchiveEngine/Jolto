@@ -511,7 +511,7 @@ class Handler(BaseHTTPRequestHandler):
     def net_gate(self, p):
         """Apply the network access policy (netpolicy.py). True when the request was refused."""
         surface = "kid" if self.portal == "kid" else ("ops" if p.startswith("/ops/") else "parent")
-        ok, why, _ = netpolicy.allowed(surface, self.client_address[0])
+        ok, why, _ = netpolicy.allowed(surface, netpolicy.real_ip(self.client_address[0], self.headers.get("X-Forwarded-For")))
         if ok:
             return False
         if surface == "ops" or p.startswith(("/api/", "/admin/api/")):

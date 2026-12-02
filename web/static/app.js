@@ -1312,6 +1312,9 @@ function startScreenTime() {
   window.addEventListener('pagehide', () => flushWatch(true));
 }
 
+// Installable app: the service worker (and "Install app") only work in a secure context, i.e. over HTTPS or localhost.
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
 // -------------------------------------------------------------------- boot
 buildShell();
 Promise.all([loadProfile(), refreshGuide()]).finally(() => { refreshProfileUi(); route(); startScreenTime(); });

@@ -83,6 +83,11 @@ ok("specific: lan out", not netpolicy.check(SPEC, lan)[0])
 ok("specific: unknown tailnet ip out (fail closed)", not netpolicy.check(SPEC, netpolicy.peer("100.64.0.77"))[0])
 ok("tailnet name must match on a dot boundary", not netpolicy._on_tailnet("evil-tailaaaa.ts.net", "tailaaaa.ts.net"))
 
+ok("real_ip: loopback + tailnet X-Forwarded-For is trusted", netpolicy.real_ip("127.0.0.1", "100.64.0.5") == "100.64.0.5")
+ok("real_ip: forwarded header ignored from a non-loopback peer", netpolicy.real_ip("192.168.1.9", "100.64.0.5") == "192.168.1.9")
+ok("real_ip: non-tailnet forwarded value ignored", netpolicy.real_ip("127.0.0.1", "8.8.8.8") == "127.0.0.1")
+ok("proxied tailnet caller is checked, not waved through as loopback", not netpolicy.check(TN, netpolicy.peer(netpolicy.real_ip("127.0.0.1", "100.64.0.9")))[0])
+
 # save / load / validate
 pol = netpolicy.load()
 ok("default policy is open", all(pol[s]["access"] == "any" for s in netpolicy.SURFACES))

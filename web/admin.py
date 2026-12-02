@@ -685,7 +685,7 @@ def handle_admin(h, method, path, q, body):
 
 
 def _admin(h, c, method, path, q, body):
-    ip = h.client_address[0]
+    ip = netpolicy.real_ip(h.client_address[0], h.headers.get("X-Forwarded-For"))
     # ---- public: auth
     if path == "/admin/api/auth/status":
         return h.send_json({"setup": not admin_configured(), "authed": session_ok(h, c)})

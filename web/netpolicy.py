@@ -158,6 +158,17 @@ def classify(ip):
     return "lan"
 
 
+def real_ip(ip, forwarded=None):
+    """The caller's address. Tailscale Serve (HTTPS) proxies from loopback inside this container and puts the
+    caller's tailnet address in X-Forwarded-For. Believed only when the direct peer is loopback, so nothing
+    reaching us over the network can use it to pretend to be a tailnet device."""
+    if forwarded and classify(ip) == "loopback":
+        first = forwarded.split(",")[0].strip()
+        if classify(first) == "tailnet":
+            return first
+    return ip
+
+
 def peer(ip):
     """Describe a caller: class plus, for tailnet callers, who they are."""
     cls = classify(ip)

@@ -52,6 +52,9 @@ PinchFlat's own page (port 8945) has no login and is not covered by the in-app r
 `http://stillwater:8945` (the Channels page's "Open PinchFlat" button uses whatever address you opened the parent app on).
 Set `PINCHFLAT_BIND=0.0.0.0` if you want it on the local network instead.
 
+To install the kid app on a phone you need HTTPS; the add-on provides it (`https://stillwater.<tailnet>.ts.net/`).
+See `docs/INSTALL_AS_APP.md`.
+
 ## How it works
 
 The web service shares the Tailscale container's network, so a request over the tailnet arrives from the caller's real

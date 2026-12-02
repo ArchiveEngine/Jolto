@@ -1,6 +1,7 @@
 {
   "name": "Stillwater",
   "short_name": "Stillwater",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
