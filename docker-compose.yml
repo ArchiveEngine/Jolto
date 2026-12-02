@@ -170,7 +170,7 @@ services:
   # existing parent controls keep working.
   web:
     build: ./web
-    container_name: stillwater-web
+    container_name: jolto-web
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8090}:8090"        # the kid app

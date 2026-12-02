@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stillwater web: catalog API + static frontend + media streaming in one service.
+"""Jolto web: catalog API + static frontend + media streaming in one service.
 
 Reads PinchFlat's SQLite DB and per-video metadata.json.gz (both read-only),
 builds an in-memory catalog of *downloaded* videos, and serves:
@@ -417,7 +417,7 @@ def related_for(v, limit=24):
 class Handler(BaseHTTPRequestHandler):
     portal = "kid"   # "parent" on the parent port (see ParentHandler)
     protocol_version = "HTTP/1.1"
-    server_version = "Stillwater"
+    server_version = "Jolto"
 
     def log_message(self, fmt, *args):
         pass
@@ -1014,7 +1014,7 @@ def main():
     threading.Thread(target=psrv.serve_forever, daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     srv.daemon_threads = True
-    log(f"Stillwater web listening on :{PORT} (kid) and :{PARENT_PORT} (parent)")
+    log(f"Jolto web listening on :{PORT} (kid) and :{PARENT_PORT} (parent)")
     srv.serve_forever()
 
 

@@ -972,7 +972,7 @@ func normalizeDate(raw string) string {
 // listChannelSettings reads every Source's content-filter fields directly
 // from Pinchflat's own DB -- same reasoning as listDeletedVideos below:
 // Pinchflat is the actual source of truth for these, so there's nothing
-// for Stillwater to cache or keep in sync itself.
+// for Jolto to cache or keep in sync itself.
 func listChannelSettings() ([]channelSettings, error) {
 	const sep = "\x1f"
 	query := `SELECT id,

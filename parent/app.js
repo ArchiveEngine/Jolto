@@ -939,7 +939,7 @@ function enterFeed(mode, channel) {
     // Protects from generate.sh's quota sweep AND Pinchflat's own
     // Retention Period culling -- both read the same flag (prevent_culling)
     // this writes to directly via control-api, rather than a separate list
-    // Stillwater would have to keep in sync itself. item.favorite comes
+    // Jolto would have to keep in sync itself. item.favorite comes
     // from the manifest (manifest-generator reads the same flag), not
     // settings.json. Doesn't change what the kid feed shows or how often
     // it plays, just whether it can ever be auto-removed.

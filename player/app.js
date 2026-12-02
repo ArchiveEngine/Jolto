@@ -179,7 +179,7 @@ document.addEventListener('keydown', (e) => {
 // it to consume -- with none pushed, the very first back press just
 // closes the app/tab outright, which is exactly what real usage reported:
 // a kid repeatedly tapping Android's back button kept accidentally
-// exiting Stillwater entirely. Pushing a dummy history entry gives the
+// exiting Jolto entirely. Pushing a dummy history entry gives the
 // browser something to consume instead of closing the app; re-pushing one
 // immediately inside the handler keeps every SUBSEQUENT back press caught
 // the same way too, rather than the trap only working once. Treated
@@ -190,7 +190,7 @@ document.addEventListener('keydown', (e) => {
 // history at all, so this can't misfire against the app's own gestures --
 // only a real hardware/OS-level back action ever reaches this.
 function armBackTrap() {
-  history.pushState({ stillwaterBackTrap: true }, '');
+  history.pushState({ joltoBackTrap: true }, '');
 }
 window.addEventListener('popstate', () => {
   armBackTrap();

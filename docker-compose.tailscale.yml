@@ -1,4 +1,4 @@
-# Optional add-on: join your tailnet, and let Stillwater see who is connecting.
+# Optional add-on: join your tailnet, and let Jolto see who is connecting.
 #
 #   docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d
 # or put these two lines in .env and just run `docker compose up -d`:
@@ -9,7 +9,7 @@
 # See docs/NETWORK.md for the full walkthrough.
 #
 # How it works: a small Tailscale container becomes a device on your tailnet, and the
-# web service shares its network. Tailnet traffic then reaches Stillwater with the caller's
+# web service shares its network. Tailnet traffic then reaches Jolto with the caller's
 # real Tailscale address, which the app checks against the access rules you set in
 # Parent app > Settings > Who can open the apps.
 #
@@ -19,17 +19,17 @@
 services:
   tailscale:
     image: tailscale/tailscale:stable
-    container_name: stillwater-tailscale
-    hostname: ${TS_HOSTNAME:-stillwater}
+    container_name: jolto-tailscale
+    hostname: ${TS_HOSTNAME:-jolto}
     restart: unless-stopped
     environment:
       # Optional. Leave blank and open `docker compose logs tailscale` for a one-time sign-in link,
       # or create a (preferably reusable-off, expiring) key at https://login.tailscale.com/admin/settings/keys
       - TS_AUTHKEY=${TS_AUTHKEY:-}
-      - TS_HOSTNAME=${TS_HOSTNAME:-stillwater}
+      - TS_HOSTNAME=${TS_HOSTNAME:-jolto}
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=false
-      # Also expose PinchFlat's (login-less) page over the tailnet only: stillwater:8945
+      # Also expose PinchFlat's (login-less) page over the tailnet only: jolto:8945
       - TS_SERVE_CONFIG=/config/serve.json
     cap_add: [NET_ADMIN, NET_RAW]
     devices:

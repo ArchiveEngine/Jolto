@@ -1,4 +1,4 @@
-// Stillwater frontend: router, shell (masthead + guide), home, watch, search,
+// Jolto frontend: router, shell (masthead + guide), home, watch, search,
 // channel and library pages. No build step, no dependencies.
 
 // ------------------------------------------------------------------ helpers
@@ -297,9 +297,9 @@ function buildShell() {
   const header = h('header', { id: 'masthead' },
     h('div', { class: 'mh-start' },
       h('button', { class: 'icon-btn', 'aria-label': 'Guide', onclick: toggleGuide }, icon('menu')),
-      link('/', { class: 'logo', 'aria-label': 'Stillwater home' },
+      link('/', { class: 'logo', 'aria-label': 'Jolto home' },
         h('img', { src: '/icons/logo-mark.png', alt: '', width: 28, height: 28 }),
-        h('span', null, 'Stillwater'))),
+        h('span', null, 'Jolto'))),
     h('div', { class: 'mh-center' },
       h('button', { class: 'icon-btn mback', 'aria-label': 'Back', onclick: () => document.body.classList.remove('m-search') }, icon('back')),
       h('div', { class: 'search' }, input, h('button', { 'aria-label': 'Search', onclick: doSearch }, icon('search'))),
@@ -334,7 +334,7 @@ function renderGuide() {
   const item = (href, ic, label) => link(href, { class: 'guide-item' + (path === href ? ' active' : '') }, icon(ic), h('span', null, label));
   const full = h('div', { class: 'guide-full' },
     h('div', { class: 'guide-head' }, h('button', { class: 'icon-btn', onclick: () => document.body.classList.remove('guide-overlay'), 'aria-label': 'Close guide' }, icon('menu')),
-      link('/', { class: 'logo', style: 'margin-left:12px' }, h('img', { src: '/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Stillwater'))),
+      link('/', { class: 'logo', style: 'margin-left:12px' }, h('img', { src: '/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Jolto'))),
     item('/', 'home', 'Home'), item('/shorts', 'shorts', 'Shorts'), item('/feed/subscriptions', 'subs', 'Subscriptions'),
     h('div', { class: 'guide-sep' }),
     h('div', { class: 'guide-title' }, 'Explore'),
@@ -418,7 +418,7 @@ async function route() {
     else if (p === '/shorts' || p.startsWith('/shorts/')) r = await pageShorts(p.split('/')[2]);
     else r = { node: emptyState('This page isn’t available', 'Try going back to the home page.') };
     if (token !== routeToken) { r && r.cleanup && r.cleanup(); return; }
-    document.title = (r.title ? r.title + ' - ' : '') + 'Stillwater';
+    document.title = (r.title ? r.title + ' - ' : '') + 'Jolto';
     shell.input.value = p === '/results' ? (u.searchParams.get('search_query') || '') : shell.input.value;
     shell.page.replaceChildren(r.node);
     pageCleanup = r.cleanup || null;
@@ -828,7 +828,7 @@ async function pageShorts(startId) {
       cur.video.play().catch(() => {});
     });
     history.replaceState({}, '', `/shorts/${cur.it.id}${ckey ? '?c=' + ckey : ''}`);
-    document.title = cur.it.title + ' - Stillwater';
+    document.title = cur.it.title + ' - Jolto';
     api.post('/api/progress', { id: cur.it.id, pos: 0 }).catch(() => {});
   }
 

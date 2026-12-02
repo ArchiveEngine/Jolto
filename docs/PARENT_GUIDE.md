@@ -6,8 +6,8 @@ The child's app is the separate address on port **8090** and has no link to the 
 ## First time
 
 1. Open the parent app. It asks for a **setup code** and a new **PIN**.
-2. The setup code is the 8 digits in `data/admin_setup_code.txt` in the Stillwater folder (also printed in the
-   `stillwater-web` container log). It proves you control the computer, so nobody who finds the address first can take over.
+2. The setup code is the 8 digits in `data/admin_setup_code.txt` in the Jolto folder (also printed in the
+   `jolto-web` container log). It proves you control the computer, so nobody who finds the address first can take over.
 3. Choose a PIN (4+ characters). The code file is deleted once you finish.
 
 Forgot the PIN? Stop the stack, delete `data\admin.json`, start it again, and a new setup code is generated.

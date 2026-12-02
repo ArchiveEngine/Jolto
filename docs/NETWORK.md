@@ -1,4 +1,4 @@
-# Network access: who can open Stillwater
+# Network access: who can open Jolto
 
 By default the kid app (port 8090), the parent app (port 8082) and the Hermes API are reachable by anything
 that can reach this computer: the machine itself, your local network, and Tailscale if you use it.
@@ -43,16 +43,16 @@ surface that cannot identify a caller refuses them (it never fails open). The ma
    (Without `.env` changes you can instead run `docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d`.)
 3. `docker compose up -d`. If you did not set `TS_AUTHKEY`, run `docker compose logs tailscale` and open the sign-in link it prints.
 4. Open the parent app: Settings now shows "Tailscale is connected" and the restricted options become available.
-5. From a phone on the tailnet, open `http://stillwater:8090` (the kid app) or `http://stillwater:8082/parent/`
-   (`stillwater` is the device name; change it with `TS_HOSTNAME` in `.env`).
+5. From a phone on the tailnet, open `http://jolto:8090` (the kid app) or `http://jolto:8082/parent/`
+   (`jolto` is the device name; change it with `TS_HOSTNAME` in `.env`).
 
 `BIND_ADDR=127.0.0.1` plus a "tailnet" rule on each surface gives you a setup that nothing on the local network can reach.
 PinchFlat's own page (port 8945) has no login and is not covered by the in-app rules. It listens on this computer only by default
 (`PINCHFLAT_BIND=127.0.0.1`), and with the Tailscale add-on it is also reachable from your tailnet at
-`http://stillwater:8945` (the Channels page's "Open PinchFlat" button uses whatever address you opened the parent app on).
+`http://jolto:8945` (the Channels page's "Open PinchFlat" button uses whatever address you opened the parent app on).
 Set `PINCHFLAT_BIND=0.0.0.0` if you want it on the local network instead.
 
-To install the kid app on a phone you need HTTPS; the add-on provides it (`https://stillwater.<tailnet>.ts.net/`).
+To install the kid app on a phone you need HTTPS; the add-on provides it (`https://jolto.<tailnet>.ts.net/`).
 See `docs/INSTALL_AS_APP.md`.
 
 ## How it works

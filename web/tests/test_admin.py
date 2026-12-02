@@ -2,11 +2,11 @@
 # Run it on a fresh install: it performs the first-time PIN setup (PIN 4321), exercises limits, lock enforcement,
 # hide/unhide, blocked words, review mode and proposals, then leaves test state behind.
 # To return to a clean state afterwards: delete data/admin.json, clear the sessions/kv/limit_extra/watch_time/
-# proposals/ops_log tables in data/state.db, and restart stillwater-web.
+# proposals/ops_log tables in data/state.db, and restart jolto-web.
 import json, os, shutil, sys, time, urllib.request, urllib.error
 
 KID, PAR = "http://localhost:8090", "http://localhost:8082"
-ROOT = os.environ.get("STILLWATER_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+ROOT = os.environ.get("JOLTO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DATA = os.path.join(ROOT, "data")
 SETTINGS = os.path.join(ROOT, "downloads", "settings.json")
 shutil.copy(SETTINGS, os.path.join(os.environ["TEMP"], "settings.json.bak"))

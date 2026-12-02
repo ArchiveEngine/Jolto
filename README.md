@@ -1,6 +1,6 @@
-> **Stillwater** is a self-hosted, YouTube-style web app that plays only the videos PinchFlat has downloaded to your own computer, with a PIN-protected parent app (screen-time limits, review-before-visible, activity, blocked words) and an optional proposal-only API for an automation helper such as Hermes. Start with `docs/PARENT_GUIDE.md`; see `docs/NETWORK.md` to restrict it to your Tailscale network and `docs/HERMES_OPS.md` for the automation API. The kid app is on port 8090, the parent app on 8082. The older "Shorts Vault" player, its parent site, the manifest generator and webdav are retired (`docker compose --profile legacy up -d`); the sections below describe that original design.
+> **Jolto** is a self-hosted, YouTube-style web app that plays only the videos PinchFlat has downloaded to your own computer, with a PIN-protected parent app (screen-time limits, review-before-visible, activity, blocked words) and an optional proposal-only API for an automation helper such as Hermes. Start with `docs/PARENT_GUIDE.md`; see `docs/NETWORK.md` to restrict it to your Tailscale network and `docs/HERMES_OPS.md` for the automation API. The kid app is on port 8090, the parent app on 8082. The older "Shorts Vault" player, its parent site, the manifest generator and webdav are retired (`docker compose --profile legacy up -d`); the sections below describe that original design.
 >
-> *Not affiliated with, endorsed by, or sponsored by YouTube or Google. "YouTube" is a trademark of Google LLC. Stillwater contains no YouTube code or assets and does not connect to YouTube to play anything: it plays files you have downloaded yourself. Make sure your use of downloaded content complies with the terms of the sites and the rights of the creators.*
+> *Not affiliated with, endorsed by, or sponsored by YouTube or Google. "YouTube" is a trademark of Google LLC. Jolto contains no YouTube code or assets and does not connect to YouTube to play anything: it plays files you have downloaded yourself. Make sure your use of downloaded content complies with the terms of the sites and the rights of the creators.*
 
 # Shorts Vault
 
@@ -683,14 +683,14 @@ disk quota" below) *and* from Pinchflat's own Retention Period culling,
 since both read the same flag: favoriting writes directly to Pinchflat's
 native `prevent_culling` field (the same one its own Edit page exposes
 as "Prevent Automatic Deletion") through `control-api`'s
-`/api/videos/favorite`, rather than a separate list Stillwater would
+`/api/videos/favorite`, rather than a separate list Jolto would
 have to keep in sync itself. Deliberately protection only -- doesn't
 change what the kid feed shows or how often it plays.
 
 **Deleted videos**, reached from Settings — a live query against
 Pinchflat's own DB (`control-api`'s `/api/videos/deleted`) for every
 media item this app has deleted-and-ignored, sortable by delete date or
-channel. Not a list Stillwater maintains itself (same reasoning as
+channel. Not a list Jolto maintains itself (same reasoning as
 favorites above): Pinchflat clears the local file, thumbnail, and even
 its own `media_filepath` on delete, so title/channel/delete date is all
 that's left in its DB, and a thumbnail is pulled from YouTube's own CDN

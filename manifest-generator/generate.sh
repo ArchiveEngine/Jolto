@@ -205,7 +205,7 @@ lookup_pinchflat_media() {
 # PATCHing Pinchflat's own prevent_culling field -- see control-api/main.go)
 # so enforce_channel_quotas below never picks one as a prune candidate, no
 # matter how old. Queried live from Pinchflat's own DB rather than a
-# separate list Stillwater maintains itself, so there's exactly one source
+# separate list Jolto maintains itself, so there's exactly one source
 # of truth -- can't drift from what Pinchflat's own Retention Period
 # culling respects, because it's the same flag.
 #

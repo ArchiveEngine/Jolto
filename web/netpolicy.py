@@ -1,4 +1,4 @@
-"""Network access policy: who may reach each Stillwater surface.
+"""Network access policy: who may reach each Jolto surface.
 
 Three surfaces can be restricted independently:
   kid     the child's app          (container port 8090)

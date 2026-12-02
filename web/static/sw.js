@@ -1,4 +1,4 @@
-// Stillwater service worker: makes the app installable and gives a friendly page when the server is
+// Jolto service worker: makes the app installable and gives a friendly page when the server is
 // unreachable. It deliberately caches almost nothing: the catalog, status (screen-time lock), videos and
 // pictures are always fetched live, so limits and parent changes take effect immediately.
 const CACHE = 'shell-v1';

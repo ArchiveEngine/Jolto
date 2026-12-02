@@ -1,4 +1,4 @@
-// Stillwater Parent app: overview, activity, screen time, review, channels, library, settings.
+// Jolto Parent app: overview, activity, screen time, review, channels, library, settings.
 // Talks only to /admin/api/* on this port (PIN session cookie). No build step, no dependencies.
 
 // ------------------------------------------------------------------ helpers
@@ -100,7 +100,7 @@ function shell(active, content) {
     h('a', { href: '#/' + k, class: k === active ? 'on' : '' }, label, k === 'review' && reviewCount ? h('span', { class: 'badge' }, reviewCount) : null)));
   return h('div', { class: 'shell' },
     h('aside', { class: 'side' },
-      h('div', { class: 'brand' }, h('img', { src: '/parent/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Stillwater Parent')),
+      h('div', { class: 'brand' }, h('img', { src: '/parent/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Jolto Parent')),
       nav,
       h('div', { class: 'foot' }, h('button', { class: 'btn sm', onclick: async () => { await run(() => api.post('/admin/api/auth/logout')); route(); } }, 'Log out'))),
     h('main', { class: 'main' }, content));
@@ -124,8 +124,8 @@ async function loginScreen(setup) {
   };
   [pin, pin2, code].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
   $app.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card stack' },
-    h('div', { class: 'brand', style: 'padding:0' }, h('img', { src: '/parent/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Stillwater Parent')),
-    setup ? h('p', { class: 'muted small', style: 'margin:0' }, 'First time here. Choose a parent PIN. To prove you own this computer, enter the setup code from the file ', h('code', null, 'data/admin_setup_code.txt'), ' (it is also printed in the stillwater-web container log).') : h('p', { class: 'muted small', style: 'margin:0' }, 'Enter the parent PIN to continue.'),
+    h('div', { class: 'brand', style: 'padding:0' }, h('img', { src: '/parent/icons/logo-mark.png', alt: '', width: 28, height: 28 }), h('span', null, 'Jolto Parent')),
+    setup ? h('p', { class: 'muted small', style: 'margin:0' }, 'First time here. Choose a parent PIN. To prove you own this computer, enter the setup code from the file ', h('code', null, 'data/admin_setup_code.txt'), ' (it is also printed in the jolto-web container log).') : h('p', { class: 'muted small', style: 'margin:0' }, 'Enter the parent PIN to continue.'),
     setup ? code : null, pin, setup ? pin2 : null, err,
     h('button', { class: 'btn primary', onclick: go }, setup ? 'Create PIN' : 'Unlock'))));
   (setup ? code : pin).focus();
@@ -514,7 +514,7 @@ async function route() {
     const node = await page();
     if (my !== token) return;
     $app.replaceChildren(node);
-    document.title = (PAGES.find(p => p[0] === key) || ['', 'Overview'])[1] + ' • Stillwater Parent';
+    document.title = (PAGES.find(p => p[0] === key) || ['', 'Overview'])[1] + ' • Jolto Parent';
     if (key !== 'review') api.get('/admin/api/overview').then(o => { const n = o.library.pending; if (n !== reviewCount && my === token) { reviewCount = n; const b = document.querySelector('.nav a[href="#/review"]'); if (b) { b.querySelector('.badge')?.remove(); if (n) b.append(h('span', { class: 'badge' }, n)); } } }).catch(() => {});
   } catch (e) {
     if (e instanceof AuthError) return loginScreen(false);

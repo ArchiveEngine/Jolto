@@ -1,5 +1,5 @@
 @font-face { font-family: 'Fredoka'; src: url(/parent/fonts/Fredoka.ttf) format('truetype'); font-weight: 300 700; font-display: swap; }
-/* Stillwater Parent: calm, readable, works on a phone. Light by default, dark follows the device. */
+/* Jolto Parent: calm, readable, works on a phone. Light by default, dark follows the device. */
 :root {
   --bg: #f4f6f7; --card: #ffffff; --text: #1d2428; --muted: #5d6b73; --line: #dfe5e8;
   --brand: #1a7f77; --brand-ink: #ffffff; --brand-soft: #e1f3f1;

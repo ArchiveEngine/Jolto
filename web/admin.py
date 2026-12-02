@@ -1,4 +1,4 @@
-"""Parent/admin side of Stillwater.
+"""Parent/admin side of Jolto.
 
 Runs inside the same process as the kid app but is only reachable on the parent port
 (default 8082). Contains:
@@ -889,7 +889,7 @@ def handle_ops(h, method, path, q, body):
 
 def _ops(h, c, method, path, q, body):
     if path == "/ops/v1/whoami":
-        return {"service": "stillwater", "time": int(time.time()), "tz": time.tzname[0], "endpoints": [
+        return {"service": "jolto", "time": int(time.time()), "tz": time.tzname[0], "endpoints": [
             "GET /ops/v1/summary", "GET /ops/v1/health", "GET /ops/v1/channels", "GET /ops/v1/new?hours=24",
             "GET /ops/v1/review", "GET /ops/v1/activity?days=7", "GET /ops/v1/search?q=",
             "GET /ops/v1/proposals?status=", "POST /ops/v1/proposals"]}

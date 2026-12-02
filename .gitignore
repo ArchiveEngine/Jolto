@@ -20,7 +20,7 @@ import-slots/*/*
 wizard/*.exe
 wizard/wizard.log
 
-# Stillwater web user state (likes, subs, playlists, history)
+# Jolto web user state (likes, subs, playlists, history)
 data/
 
 # Tailscale container state (device key) -- a credential, never committed

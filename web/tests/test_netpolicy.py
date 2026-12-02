@@ -33,7 +33,7 @@ class H(socketserver.StreamRequestHandler):
             body, code = b"{}", 503
         elif path.startswith("/localapi/v0/status"):
             body, code = json.dumps({"BackendState": "Running", "CurrentTailnet": {"MagicDNSSuffix": "tailaaaa.ts.net"},
-                                     "Self": {"DNSName": "stillwater.tailaaaa.ts.net."}}).encode(), 200
+                                     "Self": {"DNSName": "jolto.tailaaaa.ts.net."}}).encode(), 200
         elif path.startswith("/localapi/v0/whois"):
             ip = path.split("addr=")[1].rsplit(":", 1)[0]
             if ip in PEERS:
