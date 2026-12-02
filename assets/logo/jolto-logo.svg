@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="512" height="512">
+  <title>Jolto</title>
+  <rect width="180" height="180" rx="40" fill="#FFC400"/>
+  <polygon points="62,46 62,134 140,90" fill="#15152B"/>
+  <polyline points="104,36 82,92 106,92 84,146" fill="none" stroke="#FFC400" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
