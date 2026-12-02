@@ -28,3 +28,7 @@ tailscale-state/
 
 # Local build artifacts
 *.exe
+
+# local setup
+cookies/
+docker-compose.override.yml
