@@ -40,7 +40,7 @@ less tested everywhere else. See "Known limitations" before you rely on it.
 You need Docker with Compose, disk space for videos, and a device on the same network (or Tailscale). Then:
 
 ```
-git clone https://github.com/ArchiveEngine/Jolto.git
+git clone https://github.com/ArchiveEngine/Jolto.git jolto
 cd jolto
 cp .env.example .env
 docker compose up -d --build

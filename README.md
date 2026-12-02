@@ -55,7 +55,7 @@ files and no OS-specific scripts, so Linux and macOS should work, but those have
 ## Quick start
 
 ```
-git clone https://github.com/ArchiveEngine/Jolto.git
+git clone https://github.com/ArchiveEngine/Jolto.git jolto
 cd jolto
 cp .env.example .env          # on Windows PowerShell: Copy-Item .env.example .env
 ```
