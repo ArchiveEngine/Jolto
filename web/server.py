@@ -665,8 +665,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(profile_json())
 
         if p == "/api/home":
+            order = load_settings().get("allDefaultOrder", "shuffle")
+            seed = (q.get("seed") or ["0"])[0]
             longs = sorted((v for v in vids.values() if not v["short"]), key=lambda v: v["uploaded"], reverse=True)
             shorts = sorted((v for v in vids.values() if v["short"]), key=lambda v: v["uploaded"], reverse=True)
+            if order == "reverse":
+                longs.reverse(); shorts.reverse()
+            elif order not in ("static",):
+                # Shuffled, stable for a given seed (the browser keeps one per session), then spread channels
+                # out so one channel's batch of uploads doesn't fill the top rows.
+                mix = lambda v: hashlib.md5((seed + v["id"]).encode()).hexdigest()
+                longs.sort(key=mix); shorts.sort(key=mix)
+                spread, rest = [], longs
+                while rest:
+                    i = next((k for k, v in enumerate(rest[:12]) if not spread or v["channel"] != spread[-1]["channel"]), 0)
+                    spread.append(rest.pop(i))
+                longs = spread
             return self.send_json({
                 "videos": [video_card(v) for v in longs],
                 "shorts": [video_card(v) for v in shorts[:20]],

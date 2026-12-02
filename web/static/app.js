@@ -434,7 +434,9 @@ async function route() {
 
 // ------------------------------------------------------------------- pages
 async function pageHome() {
-  const data = await api.get('/api/home');
+  let seed = '0';
+  try { seed = sessionStorage.getItem('sw.homeSeed') || String(Date.now()); sessionStorage.setItem('sw.homeSeed', seed); } catch { /* ignore */ }
+  const data = await api.get('/api/home?seed=' + seed);
   guideData = { channels: data.channels }; renderGuide();
   const wrap = h('div');
   const gridHost = h('div');
