@@ -1,4 +1,4 @@
-# Each service is one replaceable role. See README.md "Components" for
+# Each service is one replaceable role. See docs/LEGACY_SHORTS_VAULT.md "Components" for
 # swap-in alternatives (different downloader, different file server) and
 # for how remote access — Tailscale, ZeroTier, self-hosted WireGuard,
 # a reverse proxy, whatever — plugs in from *outside* this file entirely;
@@ -29,11 +29,11 @@ services:
   # Pinchflat-managed channel's oldest videos once it's over
   # DEFAULT_CHANNEL_LIMIT_GB, so one large channel can't fill the disk.
   # Imported libraries are never touched by quota/sweep logic, only ever
-  # read for cataloging -- see README "Bringing in an existing library".
+  # read for cataloging -- see docs/LEGACY_SHORTS_VAULT.md "Bringing in an existing library".
   #
   # Pruning goes through control-api -> Pinchflat's own "Delete and Ignore"
   # action rather than deleting files directly, so Pinchflat's own DB stays
-  # in sync (see README "Deleting through Pinchflat"). The read-only
+  # in sync (see docs/LEGACY_SHORTS_VAULT.md "Deleting through Pinchflat"). The read-only
   # pinchflat-config/db mount below is only ever used to look up a video's
   # Pinchflat media_item ID from its file path before asking control-api to
   # delete it -- this container never writes to that database.
@@ -101,7 +101,7 @@ services:
   # it read-only through webdav, same as manifest.json/config.json. No
   # auth, same trust model as Pinchflat's own admin UI above -- the
   # private remote-access network is the actual boundary, not app-level
-  # login. See README "Security model".
+  # login. See docs/LEGACY_SHORTS_VAULT.md "Security model".
   #
   # Also the only thing that talks to Pinchflat's own web actions --
   # deleting a media item via "Delete and Ignore", either on
@@ -126,7 +126,7 @@ services:
 
   # Role: static file server for the kid-facing player (player/). Plain
   # nginx serving a no-build-step HTML/CSS/JS folder read-only -- swap for
-  # any static host (GitHub Pages, Caddy, etc.) per README "Hosting the
+  # any static host (GitHub Pages, Caddy, etc.) per docs/LEGACY_SHORTS_VAULT.md "Hosting the
   # player"; this is just the zero-effort in-stack default so it starts and
   # restarts along with everything else instead of depending on an ad-hoc
   # terminal command.
@@ -150,7 +150,7 @@ services:
 
   # Role: static file server for the parent-controls site (parent/). Kept
   # as its own container/port, entirely separate from player above -- per
-  # README "Parent controls", this must never share a URL the kid player
+  # docs/LEGACY_SHORTS_VAULT.md "Parent controls", this must never share a URL the kid player
   # links to.
   parent:
     image: nginx:alpine

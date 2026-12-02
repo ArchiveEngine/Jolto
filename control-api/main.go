@@ -117,7 +117,7 @@ const channelCutoffOverrideFilename = ".cutoff-date"
 // path -- the same convention lookupPinchflatMedia already relies on),
 // stripping a trailing season subfolder if present. Same logic as
 // generate.sh's resolve_channel_dir, kept in sync with it deliberately --
-// see README "Per-channel disk limits" for the .quota-gb file this
+// see docs/LEGACY_SHORTS_VAULT.md "Per-channel disk limits" for the .quota-gb file this
 // mirrors.
 func channelDirFromMediaPath(mediaFilepath string) string {
 	dir := filepath.Dir(mediaFilepath)
@@ -151,7 +151,7 @@ func channelDownloadsDir(sourceID int, channel string) string {
 
 // channelCutoffOverride reads a per-channel override for the "New channel
 // initial catalog download" default -- the same dropped-text-file
-// convention as manifest-generator's own .quota-gb (see README
+// convention as manifest-generator's own .quota-gb (see docs/LEGACY_SHORTS_VAULT.md
 // "Per-channel disk limits"), just for download_cutoff_date instead of a
 // disk quota. Contents are either the same relative-mode grammar the
 // global slider produces ("today"/"Nd"/"Nw"/"Nmo"/"Ny"/"all") or a literal
@@ -222,7 +222,7 @@ type Settings struct {
 	// How a genuinely new channel (first seen by applyDefaultsToNewChannels)
 	// gets its download_cutoff_date set, so it doesn't default to
 	// Pinchflat's own behavior of grabbing the entire back catalog -- see
-	// README "Per-channel disk limits". One of: "today"; a relative offset
+	// docs/LEGACY_SHORTS_VAULT.md "Per-channel disk limits". One of: "today"; a relative offset
 	// "Nd"/"Nw"/"Nmo"/"Ny" (days/weeks/months/years back from the day the
 	// channel is first seen -- see cutoffDateForMode); "all" (no cutoff,
 	// full back catalog); or "custom" (the fixed calendar date in
@@ -231,7 +231,7 @@ type Settings struct {
 	// than the zero value -- unlike every other Default* field, "no
 	// opinion yet" here is dangerous: Pinchflat's own default is to grab
 	// a channel's entire back catalog, and a single prolific channel (see
-	// README "Per-channel disk limits") can silently fill a parent's disk
+	// docs/LEGACY_SHORTS_VAULT.md "Per-channel disk limits") can silently fill a parent's disk
 	// before they ever notice. "" (still accepted, e.g. an existing
 	// settings.json predating this field, or this field's own former
 	// "none") is treated the same as "all" (no cutoff) by
