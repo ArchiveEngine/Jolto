@@ -20,6 +20,29 @@ they appear, seeing what was watched, and choosing which channels are in.
 > downloaded yourself. Make sure your use of downloaded content complies with the terms of the sites you download from and
 > the rights of the creators.*
 
+## Screenshots
+
+*Taken from a demo install with invented channels and generated videos. No real content or child data.*
+
+**The child's app**
+
+<p>
+  <img src="docs/screenshots/kid-home.png" alt="Jolto kid home feed" width="640">
+  <img src="docs/screenshots/kid-home-mobile.png" alt="Jolto kid home on a phone" width="160">
+</p>
+
+**The parent's app**
+
+<p>
+  <img src="docs/screenshots/parent-overview.png" alt="Parent overview: screen time and items needing attention" width="400">
+  <img src="docs/screenshots/parent-review.png" alt="Reviewing new videos before they appear" width="400">
+</p>
+<p>
+  <img src="docs/screenshots/parent-channels.png" alt="Per-channel controls" width="400">
+  <img src="docs/screenshots/parent-time.png" alt="Screen-time limits" width="400">
+  <img src="docs/screenshots/parent-library-mobile.png" alt="Parent library on a phone" width="160">
+</p>
+
 ## What you get
 
 **For the child** (port 8090)
